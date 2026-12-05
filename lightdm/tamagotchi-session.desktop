@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=H4CK3R Kiosk
+Comment=Chromium kiosk without a desktop environment (low RAM)
+Exec=/usr/local/bin/tama-kiosk-session
+Type=Application

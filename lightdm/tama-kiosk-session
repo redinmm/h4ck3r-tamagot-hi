@@ -1,0 +1,39 @@
+#!/bin/sh
+# Прямой kiosk-сеанс без XFCE: экономит память и workload на одноплатнике.
+# Вызывается и как LightDM-сессия, и как autostart внутри XFCE (если выбрать его вручную).
+
+# Минимальный WM нужен, чтобы Chromium --kiosk корректно занял весь экран.
+if command -v openbox >/dev/null 2>&1; then
+  openbox --sm-disable >/dev/null 2>&1 &
+  sleep 1
+fi
+
+exec /usr/bin/chromium \
+  --no-sandbox \
+  --disable-gpu \
+  --disable-dev-shm-usage \
+  --disable-breakpad \
+  --disable-crash-reporter \
+  --no-zygote \
+  --single-process \
+  --disable-extensions \
+  --disable-sync \
+  --disable-background-networking \
+  --disable-component-update \
+  --disable-default-apps \
+  --disable-domain-reliability \
+  --disable-client-side-phishing-detection \
+  --metrics-recording-only \
+  --renderer-process-limit=1 \
+  --disk-cache-size=8388608 \
+  --media-cache-size=4194304 \
+  --disable-features=TranslateUI,MediaRouter,OptimizationHints,InterestFeedContentSuggestions,CalculateNativeWinOcclusion \
+  --force-device-scale-factor=1.25 \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-session-crashed-bubble \
+  --ignore-certificate-errors \
+  --test-type \
+  --password-store=basic \
+  --user-data-dir=/home/matvey/.config/tamagotchi-chromium \
+  --kiosk "https://192.168.1.36:8000/?tab=system&orientation=portrait-ccw"

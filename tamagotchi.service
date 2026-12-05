@@ -1,0 +1,26 @@
+[Unit]
+Description=H4CK3R T4M4G0TCH1 backend (Python stdlib, HTTPS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/tamagotchi
+Environment=TAMA_HOST=0.0.0.0
+Environment=TAMA_PORT=8000
+# Дополнительный plain-HTTP порт для локальной сети (0 = отключить).
+Environment=TAMA_HTTP_PORT=8111
+Environment=TAMA_TLS_CERT=/opt/tamagotchi/tls/cert.pem
+Environment=TAMA_TLS_KEY=/opt/tamagotchi/tls/key.pem
+EnvironmentFile=/opt/tamagotchi/tls/web.env
+# Раскомментируйте и задайте свой токен, чтобы ограничить API дополнительно:
+# Environment=TAMA_TOKEN=change-me
+ExecStart=/usr/bin/python3 -S -u /opt/tamagotchi/server.py
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

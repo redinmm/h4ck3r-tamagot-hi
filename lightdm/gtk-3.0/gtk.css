@@ -1,0 +1,136 @@
+/* H4CK3R T4M4G0TCH1 — LightDM GTK greeter theme (Cyberpunk 2077 style) */
+
+@define-color tama-yellow #fcee0a;
+@define-color tama-cyan #00f0ff;
+@define-color tama-red #ff003c;
+@define-color tama-green #00e5a0;
+@define-color tama-bg #050808;
+@define-color tama-panel #0b0f0e;
+
+window,
+.window,
+.background,
+GtkWindow {
+  background-color: transparent;
+  color: #e0e0e0;
+  font-family: "DejaVu Sans Mono", monospace;
+}
+
+/* Центральная карточка входа */
+.login-window,
+#login-window,
+.window-frame,
+.frame,
+.grid,
+GtkGrid {
+  background-color: rgba(5, 8, 8, 0.88);
+  color: #e0e0e0;
+  border: 2px solid @tama-yellow;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.25),
+              0 12px 60px rgba(0, 0, 0, 0.85),
+              inset 0 0 30px rgba(252, 238, 10, 0.05);
+}
+
+label,
+.label,
+GtkLabel {
+  color: #e0e0e0;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 13px;
+}
+
+label:first-child,
+.label:first-child {
+  color: @tama-yellow;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+entry,
+.entry,
+GtkEntry {
+  background-color: #070b0a;
+  color: @tama-cyan;
+  border: 1px solid #333;
+  border-bottom: 2px solid @tama-yellow;
+  border-radius: 0;
+  padding: 8px 10px;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 14px;
+  caret-color: @tama-yellow;
+  -gtk-icon-shadow: none;
+  box-shadow: none;
+}
+
+entry:focus,
+.entry:focus {
+  border-bottom-color: @tama-cyan;
+  box-shadow: 0 2px 0 @tama-cyan, 0 0 14px rgba(0, 240, 255, 0.35);
+}
+
+button,
+.button,
+GtkButton {
+  background-color: #000;
+  color: @tama-yellow;
+  border: 2px solid @tama-yellow;
+  border-radius: 0;
+  padding: 8px 18px;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-weight: bold;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+button:hover,
+.button:hover {
+  background-color: @tama-yellow;
+  color: #000;
+  box-shadow: 0 0 22px rgba(252, 238, 10, 0.55);
+}
+
+button:active,
+.button:active {
+  background-color: @tama-cyan;
+  color: #000;
+  border-color: @tama-cyan;
+}
+
+/* Нижняя панель с часами/сессией */
+#menubar,
+.toolbar,
+GtkToolbar,
+.lightdm-gtk-greeter-panel,
+panel {
+  background-color: rgba(0, 0, 0, 0.82);
+  color: @tama-cyan;
+  border-top: 1px solid rgba(252, 238, 10, 0.45);
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 11px;
+  padding: 3px;
+}
+
+combobox,
+.combo,
+GtkComboBox {
+  color: @tama-cyan;
+  background-color: #070b0a;
+  border: 1px solid rgba(252, 238, 10, 0.5);
+  border-radius: 0;
+}
+
+menuitem,
+.menu,
+GtkMenuItem {
+  background-color: #070b0a;
+  color: #e0e0e0;
+}
+
+tooltip,
+.tooltip,
+GtkTooltip {
+  background-color: @tama-panel;
+  color: @tama-green;
+  border: 1px solid @tama-yellow;
+}

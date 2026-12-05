@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H4CK3R T4M4G0TCH1 — карманная консоль на Renegade</title>
+  <meta name="description" content="Информационный сайт проекта H4CK3R T4M4G0TCH1: хакерский тамагочи на Libre Computer Renegade.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="logo" href="#top">H4CK3R<span>//</span>T4M4G0TCH1</a>
+    <nav>
+      <a href="#about">О проекте</a>
+      <a href="#features">Модули</a>
+      <a href="#interface">Интерфейс</a>
+      <a href="#specs">Железо</a>
+      <a href="#start">Старт</a>
+    </nav>
+    <a class="btn btn-small" href="https://192.168.1.36:8000/">Открыть консоль ↗</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="badge">LIBRE COMPUTER RENEGADE // ARMBIAN 26.11 // AARCH64</div>
+        <h1 class="glitch" data-text="H4CK3R T4M4G0TCH1">H4CK3R T4M4G0TCH1</h1>
+        <p class="lead">
+          Настольный хакерский тамагочи: одноплатник с 7-дюймовым экраном,
+          собственным HTTPS-интерфейсом и набором инструментов для рекона,
+          Wireless, файлов, стеганографии и диагностики системы.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="https://192.168.1.36:8000/">Запустить пульт</a>
+          <a class="btn btn-ghost" href="#start">Как запустить локально</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>4×</strong><span>Cortex-A53</span></div>
+          <div class="stat"><strong>967 MB</strong><span>ОЗУ на борту</span></div>
+          <div class="stat"><strong>7"</strong><span>1024×600</span></div>
+          <div class="stat"><strong>11</strong><span>разделов</span></div>
+        </div>
+      </div>
+      <div class="hero-terminal" aria-hidden="true">
+        <div class="term-head"><i></i><i></i><i></i> renegade:~</div>
+<pre>$ systemctl is-active tamagotchi
+active
+
+$ curl -k -u h4ck3r:*** \
+    https://192.168.1.36:8000/api/health
+{"ok": true, "hostname": "renegade"}
+
+$ free -m
+              total   used   free
+Mem:            967    406     85
+Swap:          1935     27   1908</pre>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="section-head"><span>01</span><h2>Что это такое</h2></div>
+      <div class="about-grid">
+        <div class="card">
+          <h3>Железо и софт</h3>
+          <p>
+            Libre Computer Renegade под управлением Armbian 26.11.3 (Debian 13).
+            Бэкенд написан на чистом Python 3 без сторонних пакетов — только
+            <code>http.server</code> и <code>ssl</code>. Интерфейс — обычные
+            HTML, CSS и JavaScript без сборщиков и фреймворков.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Всегда под рукой</h3>
+          <p>
+            После входа в LightDM автоматически открывается Chromium в
+            полноэкранном kiosk-режиме с дашбордом системы. Экран можно
+            переключить между горизонтальным и вертикальным режимом, включая
+            поворот интерфейса для физически развёрнутой панели.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Безопасный вход</h3>
+          <p>
+            Веб-консоль слушает HTTPS и запрашивает логин/пароль через HTTP Basic
+            Auth. Самоподписанный сертификат создаётся при установке. Команды в
+            вкладке Terminal выполняются только из whitelist.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head"><span>02</span><h2>Модули консоли</h2></div>
+      <div class="features">
+        <article><span class="idx">01</span><h3>Wireless</h3><p>Сканирование, подключение и атаки: Evil Twin, Deauth Flood, Handshake Sniffing, PMKID Harvesting, WPS PIN Bruteforce.</p></article>
+        <article><span class="idx">02</span><h3>Network Recon</h3><p>ARP/Nmap, перехват трафика, honeypot, атаки ARP Scan, Port Scan, ARP Spoofing и DNS Spoofing.</p></article>
+        <article><span class="idx">03</span><h3>USB</h3><p>Устройства и монтирования плюс BadUSB, Data Exfiltration через USB Gadget и Autorun Payload.</p></article>
+        <article><span class="idx">04</span><h3>Remote Access</h3><p>VNC/SSH/порты и атаки: Bruteforce, Reverse Shell Dropper, Web Shell Upload, Exploit Delivery.</p></article>
+        <article><span class="idx">05</span><h3>Steganography</h3><p>LSB-внедрение в PNG, двусторонняя совместимость со stylesuxx.</p></article>
+        <article><span class="idx">06</span><h3>Encodings</h3><p>Base16/32/64/58/85, ROT13, Atbash, Виженер, AES/DES/3DES/Blowfish и ГОСТ 28147-89.</p></article>
+        <article><span class="idx">07</span><h3>Files</h3><p>Менеджер файлов в разрешённых каталогах: список, загрузка, скачивание, удаление и запуск скриптов.</p></article>
+        <article><span class="idx">08</span><h3>Logs &amp; Audit</h3><p>dmesg, journalctl, last, lastb, who и w с экспортом в текстовые файлы.</p></article>
+        <article><span class="idx">09</span><h3>System</h3><p>Дашборд с CPU, памятью, дисками, сетью, температурой и топом процессов; автообновление раз в 5 секунд.</p></article>
+        <article><span class="idx">10</span><h3>Terminal</h3><p>Быстрая консоль одноплатника по whitelist-командам.</p></article>
+        <article><span class="idx">11</span><h3>Настройки</h3><p>Тема, ориентация экрана, масштаб и дополнительный API-токен.</p></article>
+      </div>
+    </section>
+
+    <section id="interface" class="section">
+      <div class="section-head"><span>03</span><h2>Пять тем оформления</h2></div>
+      <p class="section-lead">Выберите стиль — предпросмотр справа перекрасится мгновенно. В консоли выбор сохраняется в браузере.</p>
+      <div class="theme-demo">
+        <div class="theme-picker" id="themePicker">
+          <button data-theme="phosphor">Phosphor Terminal</button>
+          <button data-theme="cyberpunk">Cyberpunk Neon</button>
+          <button data-theme="ice">Ice Blue Recon</button>
+          <button data-theme="amber">Amber Vault</button>
+          <button data-theme="2077" class="active">Cyberpunk 2077</button>
+        </div>
+        <div class="mock theme-2077" id="themeMock">
+          <div class="mock-side">
+            <div class="mock-brand">H4CK3R<br>T4M4G0TCH1</div>
+            <div class="mock-tab active">System</div>
+            <div class="mock-tab">Wireless</div>
+            <div class="mock-tab">Files</div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-title">SYSTEM DASHBOARD</div>
+            <div class="mock-cards">
+              <div><small>HOST</small><b>renegade</b></div>
+              <div><small>CPU</small><b>Cortex-A53</b></div>
+              <div><small>MEM</small><b>22%</b></div>
+            </div>
+            <div class="mock-line"></div>
+            <div class="mock-line short"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs" class="section">
+      <div class="section-head"><span>04</span><h2>Спецификации</h2></div>
+      <div class="specs-grid">
+        <table>
+          <tbody>
+            <tr><th>Плата</th><td>Libre Computer Renegade</td></tr>
+            <tr><th>ОС</th><td>Armbian 26.11.3 trixie</td></tr>
+            <tr><th>Ядро</th><td>6.18.65-current-rockchip64</td></tr>
+            <tr><th>Архитектура</th><td>aarch64, 4 ядра Cortex-A53</td></tr>
+            <tr><th>Память</th><td>967 МиБ ОЗУ + 1935 МиБ swap</td></tr>
+            <tr><th>Дисплей</th><td>7", 1024×600, вертикальный режим</td></tr>
+            <tr><th>Сеть</th><td>Gigabit Ethernet, USB Wi-Fi (опционально)</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <tbody>
+            <tr><th>Бэкенд</th><td>Python 3.13, только стандартная библиотека</td></tr>
+            <tr><th>Веб</th><td>Plain HTML / CSS / JS</td></tr>
+            <tr><th>Шифрование</th><td>HTTPS, самоподписанный сертификат</td></tr>
+            <tr><th>Авторизация</th><td>HTTP Basic Auth</td></tr>
+            <tr><th>Сервис</th><td>systemd tamagotchi</td></tr>
+            <tr><th>Вход в систему</th><td>LightDM + GTK-гретер в стиле 2077</td></tr>
+            <tr><th>Киоск</th><td>Chromium, масштаб 125%, ~325 МиБ RSS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <div class="section-head"><span>05</span><h2>Быстрый старт</h2></div>
+      <div class="steps">
+        <div class="step">
+          <span>1</span>
+          <div><h3>Скопируйте файлы на плату</h3>
+            <div class="code"><code>scp -r ./* root@192.168.1.36:/opt/tamagotchi/</code><button class="copy">копировать</button></div>
+          </div>
+        </div>
+        <div class="step">
+          <span>2</span>
+          <div><h3>Сгенерируйте сертификат и пароль</h3>
+            <div class="code"><code>cd /opt/tamagotchi &amp;&amp; bash install.sh</code><button class="copy">копировать</button></div>
+          </div>
+        </div>
+        <div class="step">
+          <span>3</span>
+          <div><h3>Откройте консоль</h3>
+            <div class="code"><code>https://192.168.1.36:8000/?tab=system</code><button class="copy">копировать</button></div>
+            <p class="hint">Логин <code>h4ck3r</code>, пароль <code>root</code>. Первый запуск требует принять самоподписанный сертификат.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>H4CK3R T4M4G0TCH1 // Libre Computer Renegade // Python stdlib + plain HTML</div>
+    <div class="footer-links"><a href="https://192.168.1.36:8000/">консоль</a> · <a href="https://192.168.1.36:8080/">этот сайт</a></div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

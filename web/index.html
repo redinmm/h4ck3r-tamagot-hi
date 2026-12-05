@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4CK3R T4M4G0TCH1</title>
+    <!-- Внешние Google-шрифты убраны: на плате нет гарантированного интернета,
+         а загрузка @font-face увеличивает память и время старта киоска. -->
+    <style>
+        body { margin: 0; font-family: monospace; background: #1e1e1e; color: #0f0; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 210px; flex-shrink: 0; box-sizing: border-box;
+            padding: 20px 12px; border-right: 1px solid #0f0;
+            background: #111; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+        }
+        .brand { font-weight: bold; font-size: 17px; line-height: 1.25; margin-bottom: 22px; }
+        .tab { display: block; cursor: pointer; padding: 10px; border: 1px solid #0f0; margin-bottom: 8px; }
+        .tab:hover { filter: brightness(1.4); }
+        .tab.active { background: #0f0; color: #000; }
+        .theme-select-wrap { margin-top: 26px; padding-top: 14px; border-top: 1px dashed #0f0; }
+        .theme-select-wrap label { display: block; font-size: 12px; margin-bottom: 6px; }
+        .orientation-select-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #0f0; }
+        .orientation-select-wrap label { display: block; font-size: 12px; margin-bottom: 6px; }
+        .zoom-select-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #0f0; }
+        .zoom-select-wrap label { display: block; font-size: 12px; margin-bottom: 6px; }
+        .content { flex: 1; min-width: 0; padding: 20px; }
+        h1 { margin: 0; font-size: 26px; }
+        .status { font-size: 12px; margin: 6px 0 18px; opacity: .8; }
+
+        /* System tray (в правом верхнем углу основного содержимого) */
+        .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .topbar h1 { flex: 0 1 auto; min-width: 0; }
+        .system-tray { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+        .tray-item { border: 1px solid currentColor; padding: 3px 7px; white-space: nowrap; line-height: 1.3; }
+        .tray-clock { font-variant-numeric: tabular-nums; }
+        .tray-net { display: flex; align-items: center; gap: 5px; }
+        .tray-dot { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; background: currentColor; }
+        .tray-net.offline { opacity: .55; }
+        .tray-net.offline .tray-dot { background: transparent; }
+        .tray-lang, .tray-notify { cursor: pointer; user-select: none; }
+        .tray-lang:hover, .tray-notify:hover { filter: brightness(1.35); }
+        .tray-notify-wrap { position: relative; }
+        .notify-badge {
+          display: inline-block; min-width: 14px; margin-left: 4px; padding: 0 2px;
+          text-align: center; border: 1px solid currentColor;
+        }
+        .notify-badge.zero { opacity: .45; }
+        .notify-panel {
+          display: none; position: absolute; top: calc(100% + 6px); right: 0;
+          width: min(320px, 70vw); max-height: 260px; overflow: auto;
+          border: 1px solid currentColor; background: rgba(0,0,0,.92);
+          padding: 6px; z-index: 10000; font-size: 12px;
+        }
+        .notify-panel.open { display: block; }
+        .notify-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .notify-head button { padding: 2px 6px; font-size: 11px; }
+        .notify-item { border-top: 1px dashed currentColor; padding: 5px 2px; }
+        .notify-item:first-child { border-top: none; }
+        .notify-meta { font-size: 10px; opacity: .6; }
+        .notify-empty { opacity: .65; padding: 6px 2px; }
+        .toast-stack {
+          position: fixed; top: 8px; right: 8px; z-index: 10001;
+          display: flex; flex-direction: column; gap: 6px;
+          width: min(300px, calc(100vw - 16px)); pointer-events: none;
+        }
+        .toast {
+          border: 1px solid currentColor; background: rgba(0,0,0,.92);
+          padding: 6px 8px; font-size: 12px; line-height: 1.35;
+          box-shadow: 0 0 10px rgba(0,0,0,.5);
+        }
+        .toast.error { border-style: dashed; }
+        @keyframes toast-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .toast { animation: toast-in .15s ease-out; }
+
+        .panel { display: none; border: 1px solid #0f0; padding: 15px; }
+        .panel.active { display: block; }
+        h3 { margin: 18px 0 8px; border-bottom: 1px dashed currentColor; padding-bottom: 4px; }
+        h3:first-child { margin-top: 0; }
+        h4 { margin: 10px 0 6px; font-size: 15px; }
+        button { background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px 10px; cursor: pointer; font-family: inherit; }
+        button:hover { filter: brightness(1.4); }
+        pre { background: #000; padding: 10px; overflow: auto; max-height: 300px; border: 1px solid #333; white-space: pre-wrap; word-break: break-word; }
+        input, textarea, select { background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px; margin: 5px 0; font-family: inherit; }
+        textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+        label { display: block; font-size: 13px; opacity: .85; margin-top: 8px; }
+        .hint { font-size: 12px; opacity: .75; }
+        .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        a { color: inherit; }
+        .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .subtab { border: 1px solid currentColor; padding: 6px 12px; cursor: pointer; }
+        .subtab.active { background: currentColor; }
+        .subpanel { display: none; }
+        .subpanel.active { display: block; }
+        #stego-result img { max-width: 360px; border: 1px solid currentColor; display: block; margin: 10px 0; }
+        .footer { margin-top: 16px; font-size: 11px; opacity: .55; }
+
+        /* Attack playbooks — типографика наследуется от общих правил (h4, label, .hint, pre). */
+        .attack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 10px 0; }
+        .attack-card { border: 1px solid currentColor; padding: 10px; min-width: 0; background: rgba(127,127,127,.05); }
+        .attack-card h4 { margin: 0 0 4px; }
+        .attack-card .attack-desc { margin-bottom: 8px; word-break: break-word; }
+        .attack-card input, .attack-card select { width: 100%; box-sizing: border-box; }
+        .attack-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .attack-card pre { margin-top: 8px; max-height: 140px; }
+        .attack-card .attack-cmd { word-break: break-all; margin-top: 6px; }
+        body.compact .attack-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+        body.compact .attack-card { padding: 7px; }
+        body.compact .attack-card pre { max-height: 100px; padding: 5px; }
+        body.portrait-layout .attack-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+        /* System dashboard */
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+        .metric-card { border: 1px solid currentColor; padding: 12px; min-width: 0; background: rgba(127,127,127,.06); }
+        .metric-label { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: 1px; }
+        .metric-value { font-size: 21px; margin: 6px 0 2px; word-break: break-word; }
+        .metric-sub { font-size: 11px; opacity: .75; line-height: 1.4; }
+        .meter { height: 5px; margin-top: 8px; background: rgba(127,127,127,.22); }
+        .meter > i { display: block; height: 100%; background: currentColor; width: 0; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 4px; }
+        .data-table th, .data-table td { border-bottom: 1px dashed currentColor; padding: 5px 6px; text-align: left; vertical-align: top; }
+        .data-table th { opacity: .7; font-weight: normal; }
+        .updated { font-size: 11px; opacity: .7; margin-left: auto; }
+
+        /* Полный мануал во вкладке «Настройки» */
+        .manual-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+        .manual-tools input { flex: 1 1 240px; }
+        .manual-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+        .manual-toc a { border: 1px solid currentColor; padding: 3px 7px; text-decoration: none; font-size: 12px; }
+        .manual-toc a:hover { filter: brightness(1.35); }
+        .manual-sec { border: 1px solid currentColor; margin: 8px 0; background: rgba(127,127,127,.04); }
+        .manual-sec > summary { cursor: pointer; padding: 8px 10px; font-weight: bold; }
+        .manual-sec[open] > summary { border-bottom: 1px dashed currentColor; }
+        .manual-body { padding: 10px; }
+        .manual-body > :first-child { margin-top: 0; }
+        .manual-body p, .manual-body li { line-height: 1.45; }
+        .manual-body ol, .manual-body ul { margin: 6px 0 8px; padding-left: 22px; }
+        .manual-body li { margin: 3px 0; }
+        .manual-body code { border: 1px solid currentColor; padding: 0 3px; }
+        .manual-body pre { margin: 8px 0; }
+        .manual-warn { border: 1px dashed currentColor; padding: 8px 10px; margin: 8px 0; }
+        body.compact .manual-tools input { flex-basis: 180px; }
+        body.compact .manual-body { padding: 7px; }
+        body.compact .manual-body p, body.compact .manual-body li { font-size: 12px; }
+        body.compact .manual-sec > summary { padding: 6px 8px; font-size: 12px; }
+        @media print {
+            .sidebar, .system-tray, .manual-tools, .toast-stack, .footer { display: none !important; }
+            body { background: #fff; color: #000; text-shadow: none; }
+            .panel, #settings .subpanel { display: block !important; border: 0; padding: 0; }
+            .manual-sec { break-inside: avoid; }
+        }
+
+        /* === 🎨 Тема 1: Phosphor Terminal === */
+        body.theme-phosphor {
+          background: #0a0f0a;
+          color: #33ff33;
+          font-family: 'VT323', 'Courier New', monospace;
+          text-shadow: 0 0 4px #33ff33;
+        }
+        body.theme-phosphor::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none;
+          background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 3px);
+          z-index: 9999;
+        }
+        body.theme-phosphor .tab.active {
+          background: #003300; border-bottom: 2px solid #33ff33;
+        }
+        body.theme-phosphor pre {
+          background: #050805; border: 1px solid #1a4d1a; color: #33ff33;
+        }
+        body.theme-phosphor input {
+          background: #050805; color: #33ff33; border: 1px solid #1a4d1a;
+          font-family: inherit;
+        }
+
+        /* === 🎨 Тема 2: Cyberpunk Neon === */
+        body.theme-cyberpunk {
+          background: #0d0221;
+          color: #e0e0ff;
+          font-family: 'Rajdhani', 'Consolas', monospace;
+        }
+        body.theme-cyberpunk h1 {
+          color: #ff2a6d;
+          text-shadow: 0 0 8px #ff2a6d, 0 0 20px #ff2a6d;
+        }
+        body.theme-cyberpunk .panel {
+          border: 1px solid #7209b7;
+          background: linear-gradient(135deg, #0d0221 0%, #1a0a2e 100%);
+        }
+        body.theme-cyberpunk .tab {
+          border: 1px solid #7209b7; color: #e0e0ff;
+        }
+        body.theme-cyberpunk .tab.active {
+          background: #ff2a6d; color: #0d0221; box-shadow: 0 0 12px #ff2a6d;
+        }
+        body.theme-cyberpunk pre {
+          background: #060113; border: 1px solid #7209b7; color: #05d9e8;
+        }
+        body.theme-cyberpunk input {
+          background: #060113; color: #05d9e8; border: 1px solid #05d9e8;
+        }
+
+        /* === 🎨 Тема 3: Ice Blue Recon === */
+        body.theme-ice {
+          background: #0a1420;
+          color: #c8e6f5;
+          font-family: 'Inter', system-ui, sans-serif;
+        }
+        body.theme-ice h1 {
+          color: #4fc3f7; font-weight: 300; letter-spacing: 2px;
+        }
+        body.theme-ice .panel {
+          border: 1px solid #1e3a5f; border-radius: 4px;
+          background: #0c1826;
+        }
+        body.theme-ice .tab {
+          border: none; border-bottom: 2px solid transparent;
+          background: transparent; color: #5c7a99;
+        }
+        body.theme-ice .tab.active {
+          color: #4fc3f7; border-bottom-color: #4fc3f7;
+        }
+        body.theme-ice pre {
+          background: #061019; border: 1px solid #1e3a5f;
+          border-radius: 4px; color: #c8e6f5;
+        }
+        body.theme-ice input {
+          background: #061019; color: #c8e6f5; border: 1px solid #1e3a5f;
+          border-radius: 4px; padding: 6px;
+        }
+
+        /* === 🎨 Тема 4: Amber Vault === */
+        body.theme-amber {
+          background: #1a1206;
+          color: #ffb000;
+          font-family: 'VT323', 'Share Tech Mono', monospace;
+        }
+        body.theme-amber::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none;
+          background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
+          z-index: 9998;
+        }
+        body.theme-amber h1 {
+          color: #ffd700; text-shadow: 0 0 6px #ff8c00;
+        }
+        body.theme-amber .panel {
+          border: 3px double #5c3d0e; background: #0d0903;
+          box-shadow: inset 0 0 20px rgba(255,176,0,0.15);
+        }
+        body.theme-amber .tab {
+          border: 1px solid #5c3d0e; background: #2a1f0a; color: #ffb000;
+        }
+        body.theme-amber .tab.active {
+          background: #5c3d0e; color: #ffd700; border-bottom: 3px solid #ffd700;
+        }
+        body.theme-amber pre {
+          background: #0d0903; border: 1px solid #5c3d0e;
+          box-shadow: inset 0 0 20px rgba(255,176,0,0.15); color: #ffb000;
+        }
+        body.theme-amber input {
+          background: #0d0903; color: #ffb000; border: 1px solid #5c3d0e;
+        }
+
+        /* === 🎨 Тема 5: Cyberpunk 2077 (из 2077-theme-ui.html) === */
+        body.theme-2077 {
+          background: #0d0d0d;
+          color: #e0e0e0;
+          font-family: 'Rajdhani', 'Chakra Petch', 'Segoe UI', sans-serif;
+          letter-spacing: .5px;
+        }
+        body.theme-2077 .layout { position: relative; z-index: 1; }
+        body.theme-2077::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+          background: repeating-linear-gradient(
+            135deg, transparent 0 60px, rgba(252,238,10,.025) 60px 62px
+          );
+        }
+        body.theme-2077::after {
+          content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+          background: repeating-linear-gradient(
+            0deg, rgba(0,0,0,.15) 0 1px, transparent 1px 3px
+          );
+          mix-blend-mode: multiply;
+        }
+        body.theme-2077 h1 {
+          position: relative; display: inline-block; isolation: isolate;
+          margin-bottom: 20px; padding: 6px 16px;
+          background: #000; border-left: 4px solid #fcee0a; color: #fcee0a;
+          font-family: 'Chakra Petch', 'Rajdhani', sans-serif;
+          font-size: 28px; font-weight: 700; text-transform: uppercase;
+          letter-spacing: 3px; text-shadow: none;
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+        }
+        body.theme-2077 h1::after {
+          content: "H4CK3R T4M4G0TCH1";
+          position: absolute; left: 18px; top: 6px; z-index: 0;
+          color: #00f0ff; opacity: .25; pointer-events: none;
+          animation: cp2077-glitch 4s infinite;
+        }
+        @keyframes cp2077-glitch {
+          0%, 92%, 100% { transform: translate(0); }
+          93% { transform: translate(-2px, 1px); }
+          95% { transform: translate(2px, -1px); }
+          97% { transform: translate(-1px, 0); }
+        }
+        body.theme-2077 h3 {
+          color: #fcee0a; font-family: 'Chakra Petch', sans-serif;
+          text-transform: uppercase; letter-spacing: 2px;
+          border-bottom-color: rgba(252,238,10,.35);
+        }
+        body.theme-2077 h3::before {
+          content: "▮"; color: #fcee0a;
+          animation: cp2077-blink 1.2s steps(2) infinite;
+        }
+        @keyframes cp2077-blink { 50% { opacity: 0; } }
+        body.theme-2077 .sidebar { background: #0a0a0a; border-right-color: #fcee0a; }
+        body.theme-2077 .brand {
+          color: #fcee0a; font-family: 'Chakra Petch', sans-serif; letter-spacing: 2px;
+        }
+        body.theme-2077 .theme-select-wrap { border-top-color: rgba(252,238,10,.5); }
+        body.theme-2077 .tab {
+          border: none; background: #111; color: #888;
+          font-family: 'Chakra Petch', sans-serif; font-weight: 600;
+          font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;
+          clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+        body.theme-2077 .tab:hover { color: #fcee0a; background: #1a1a1a; filter: none; }
+        body.theme-2077 .tab.active {
+          background: #fcee0a; color: #000; font-weight: 700;
+        }
+        body.theme-2077 .panel {
+          position: relative; background: #111; border: 1px solid #333;
+          border-left: 3px solid #fcee0a;
+          clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+        }
+        body.theme-2077 .panel::before {
+          content: ""; position: absolute; top: 0; right: 0;
+          width: 12px; height: 12px; background: #fcee0a;
+          clip-path: polygon(100% 0, 0 0, 100% 100%);
+        }
+        body.theme-2077 button {
+          background: #000; color: #fcee0a; border: 2px solid #fcee0a;
+          font-family: 'Chakra Petch', sans-serif; font-weight: 700;
+          font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+        }
+        body.theme-2077 button:hover {
+          background: #fcee0a; color: #000; filter: none;
+          box-shadow: 0 0 20px rgba(252,238,10,.5);
+        }
+        body.theme-2077 button.warn { color: #ff003c; border-color: #ff003c; }
+        body.theme-2077 button.warn:hover {
+          background: #ff003c; color: #000; box-shadow: 0 0 20px rgba(255,0,60,.5);
+        }
+        body.theme-2077 input,
+        body.theme-2077 textarea,
+        body.theme-2077 select {
+          background: #0a0a0a; color: #00f0ff;
+          border: 1px solid #333; border-bottom: 2px solid #fcee0a;
+          font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+        }
+        body.theme-2077 input:focus,
+        body.theme-2077 textarea:focus,
+        body.theme-2077 select:focus {
+          outline: none; border-bottom-color: #00f0ff; box-shadow: 0 2px 0 #00f0ff;
+        }
+        body.theme-2077 input::placeholder { color: #555; }
+        body.theme-2077 pre {
+          background: #000; border: 1px solid #333; border-left: 3px solid #00f0ff;
+          color: #00e5a0; font-family: 'Consolas', 'JetBrains Mono', monospace;
+          line-height: 1.5;
+        }
+        body.theme-2077 .subtab { border-color: rgba(252,238,10,.5); text-transform: uppercase; }
+        body.theme-2077 .subtab.active { background: #fcee0a; color: #000; }
+        body.theme-2077 .metric-card {
+          background: #0a0a0a; border: 1px solid #333; border-top: 2px solid #fcee0a;
+          clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+        }
+        body.theme-2077 .metric-label { color: #fcee0a; opacity: 1; }
+        body.theme-2077 .meter { background: #000; border: 1px solid #333; }
+        body.theme-2077 .meter > i {
+          background: #fcee0a; box-shadow: 0 0 8px rgba(252,238,10,.6);
+        }
+        body.theme-2077 .data-table th,
+        body.theme-2077 .data-table td { border-bottom-color: rgba(252,238,10,.35); }
+        body.theme-2077 a { color: #00f0ff; }
+
+        /* === 🎨 Тема 6: Blueprint Drafting === */
+        body.theme-blueprint {
+          background-color: #06182a;
+          background-image:
+            linear-gradient(rgba(96,190,255,.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(96,190,255,.08) 1px, transparent 1px),
+            linear-gradient(rgba(96,190,255,.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(96,190,255,.04) 1px, transparent 1px);
+          background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+          color: #a9dcff;
+          font-family: 'Consolas', 'Courier New', monospace;
+        }
+        body.theme-blueprint::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+          background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(1,8,16,.72) 100%);
+        }
+        body.theme-blueprint .layout { position: relative; z-index: 1; }
+        body.theme-blueprint .sidebar {
+          background: rgba(4,18,31,.92); border-right: 1px dashed #2f7fb0;
+        }
+        body.theme-blueprint .brand { color: #e3f6ff; letter-spacing: 2px; }
+        body.theme-blueprint h1 {
+          color: #e3f6ff; letter-spacing: 2px;
+          border-bottom: 1px dashed #2f7fb0; padding-bottom: 6px;
+        }
+        body.theme-blueprint h3,
+        body.theme-blueprint h4 { color: #8fe3ff; border-bottom-color: #245d80; }
+        body.theme-blueprint .panel {
+          background: rgba(7,26,43,.9); border: 1px dashed #3b8fc4;
+          box-shadow: inset 0 0 0 1px rgba(127,216,255,.08), 0 0 18px rgba(0,0,0,.35);
+        }
+        body.theme-blueprint .tab {
+          border: 1px dashed #2f7fb0; background: #061826; color: #9fd3f2;
+        }
+        body.theme-blueprint .tab.active {
+          background: #7fd8ff; color: #04121f; border-style: solid; font-weight: bold;
+        }
+        body.theme-blueprint .subtab { border: 1px dashed #2f7fb0; color: #9fd3f2; }
+        body.theme-blueprint .subtab.active {
+          background: #7fd8ff; color: #04121f; border-style: solid;
+        }
+        body.theme-blueprint pre {
+          background: #03101a; border: 1px solid #245d80; color: #bfe9ff;
+        }
+        body.theme-blueprint input,
+        body.theme-blueprint textarea,
+        body.theme-blueprint select {
+          background: #03101a; color: #bfe9ff; border: 1px solid #245d80;
+        }
+        body.theme-blueprint button {
+          background: #082b44; color: #bfe9ff; border: 1px solid #3b8fc4;
+        }
+        body.theme-blueprint button:hover { background: #7fd8ff; color: #04121f; }
+        body.theme-blueprint .metric-card {
+          background: #061826; border: 1px solid #245d80; border-top: 2px solid #7fd8ff;
+        }
+        body.theme-blueprint .metric-label { color: #7fd8ff; opacity: 1; }
+        body.theme-blueprint .meter { background: #03101a; border: 1px solid #245d80; }
+        body.theme-blueprint .meter > i { background: #7fd8ff; }
+        body.theme-blueprint .data-table th,
+        body.theme-blueprint .data-table td { border-bottom: 1px dashed #245d80; }
+        body.theme-blueprint a { color: #8fe3ff; }
+
+        /* === 🎨 Тема 7: Bioluminescent Reef === */
+        body.theme-bioluminescence {
+          background-color: #021014;
+          background-image:
+            radial-gradient(circle at 10% 12%, rgba(0,255,190,.11), transparent 34%),
+            radial-gradient(circle at 88% 78%, rgba(255,86,150,.10), transparent 40%),
+            radial-gradient(circle at 62% 4%, rgba(80,140,255,.09), transparent 30%);
+          background-attachment: fixed;
+          color: #bdf7ec;
+          font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+        }
+        body.theme-bioluminescence::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+          background: radial-gradient(ellipse at 50% 115%, rgba(0,255,190,.14), transparent 62%);
+          animation: bio-glow 7s ease-in-out infinite;
+        }
+        @keyframes bio-glow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+          body.theme-bioluminescence::before { animation: none; }
+        }
+        body.theme-bioluminescence .layout { position: relative; z-index: 1; }
+        body.theme-bioluminescence .sidebar {
+          background: rgba(3,24,27,.9); border-right: 1px solid #0f5c53;
+        }
+        body.theme-bioluminescence .brand {
+          color: #5cffe0; text-shadow: 0 0 12px rgba(92,255,224,.5);
+          letter-spacing: 1.5px;
+        }
+        body.theme-bioluminescence h1 {
+          color: #5cffe0; text-shadow: 0 0 14px rgba(92,255,224,.5);
+          letter-spacing: 1px;
+        }
+        body.theme-bioluminescence h3,
+        body.theme-bioluminescence h4 {
+          color: #ff8fb5; border-bottom-color: rgba(255,143,181,.35);
+        }
+        body.theme-bioluminescence .panel {
+          background: rgba(6,32,38,.82); border: 1px solid #0f5c53; border-radius: 14px;
+          box-shadow: 0 0 22px rgba(0,255,190,.07), inset 0 0 30px rgba(0,255,190,.035);
+        }
+        body.theme-bioluminescence .tab {
+          border: 1px solid #146b60; border-radius: 999px;
+          background: rgba(6,32,38,.75); color: #8be9d9;
+        }
+        body.theme-bioluminescence .tab.active {
+          background: linear-gradient(120deg, #39ffd0, #7dfff0); color: #021014;
+          border-color: transparent; box-shadow: 0 0 16px rgba(57,255,208,.45);
+        }
+        body.theme-bioluminescence .subtab {
+          border: 1px solid #146b60; border-radius: 999px; color: #8be9d9;
+        }
+        body.theme-bioluminescence .subtab.active {
+          background: #ff6f9c; color: #1a0410; border-color: transparent;
+          box-shadow: 0 0 14px rgba(255,111,156,.45);
+        }
+        body.theme-bioluminescence pre {
+          background: rgba(1,12,14,.9); border: 1px solid #0f5c53;
+          border-radius: 10px; color: #9ff7e7;
+        }
+        body.theme-bioluminescence input,
+        body.theme-bioluminescence textarea,
+        body.theme-bioluminescence select {
+          background: rgba(1,12,14,.9); color: #9ff7e7;
+          border: 1px solid #146b60; border-radius: 8px;
+        }
+        body.theme-bioluminescence button {
+          background: #0b3b36; color: #8dffe8;
+          border: 1px solid #1f8f7f; border-radius: 999px;
+        }
+        body.theme-bioluminescence button:hover {
+          background: #39ffd0; color: #021014; filter: none;
+          box-shadow: 0 0 18px rgba(57,255,208,.45);
+        }
+        body.theme-bioluminescence .metric-card {
+          background: rgba(6,32,38,.8); border: 1px solid #0f5c53;
+          border-top: 2px solid #39ffd0; border-radius: 12px;
+        }
+        body.theme-bioluminescence .metric-label { color: #5cffe0; opacity: 1; }
+        body.theme-bioluminescence .meter {
+          background: #01181a; border: 1px solid #146b60; border-radius: 999px;
+        }
+        body.theme-bioluminescence .meter > i {
+          background: linear-gradient(90deg, #39ffd0, #ff6f9c); border-radius: 999px;
+        }
+        body.theme-bioluminescence .data-table th,
+        body.theme-bioluminescence .data-table td {
+          border-bottom: 1px solid rgba(20,107,96,.6);
+        }
+        body.theme-bioluminescence a { color: #ff9fbe; }
+
+        /* Дополнительные элементы в стиле выбранной темы */
+        body.theme-phosphor textarea, body.theme-phosphor select { background:#050805; color:#33ff33; border:1px solid #1a4d1a; }
+        body.theme-phosphor button { background:#003300; color:#33ff33; border:1px solid #1a4d1a; }
+        body.theme-phosphor .sidebar { background:#060a06; border-color:#1a4d1a; }
+        body.theme-cyberpunk textarea, body.theme-cyberpunk select { background:#060113; color:#05d9e8; border:1px solid #7209b7; }
+        body.theme-cyberpunk button { background:#ff2a6d; color:#0d0221; border:1px solid #ff2a6d; }
+        body.theme-cyberpunk .sidebar { background:#0a011c; border-color:#7209b7; }
+        body.theme-ice textarea, body.theme-ice select { background:#061019; color:#c8e6f5; border:1px solid #1e3a5f; border-radius:4px; }
+        body.theme-ice button { background:#26a69a; color:#061019; border:none; border-radius:4px; }
+        body.theme-ice .sidebar { background:#08111b; border-color:#1e3a5f; }
+        body.theme-amber textarea, body.theme-amber select { background:#0d0903; color:#ffb000; border:1px solid #5c3d0e; }
+        body.theme-amber button { background:#2a1f0a; color:#ffd700; border:1px solid #5c3d0e; }
+        body.theme-amber .sidebar { background:#0d0903; border-color:#5c3d0e; }
+        .theme-phosphor .subtab.active { color:#003300; background:#33ff33; }
+        .theme-cyberpunk .subtab.active { color:#0d0221; background:#ff2a6d; }
+        .theme-ice .subtab.active { color:#061019; background:#4fc3f7; border-color:#4fc3f7; }
+        .theme-amber .subtab.active { color:#0d0903; background:#ffd700; }
+
+        /* === Компактный режим для 7" экрана 1024x600 и портретной ориентации === */
+        /* Классы на body выставляются JS: вручную (переключатель) или через matchMedia (авто). */
+        html { height: 100%; }
+        body.compact .sidebar { width: 150px; padding: 10px 8px; }
+        body.compact .brand { font-size: 13px; margin-bottom: 12px; }
+        body.compact .tab { font-size: 11px; padding: 6px 7px; margin-bottom: 5px; }
+        body.compact .theme-select-wrap,
+        body.compact .orientation-select-wrap,
+        body.compact .zoom-select-wrap { margin-top: 10px; padding-top: 8px; }
+        body.compact .theme-select-wrap label,
+        body.compact .orientation-select-wrap label,
+        body.compact .zoom-select-wrap label { font-size: 10px; margin-bottom: 3px; }
+        body.compact #theme-select,
+        body.compact #orientation-select,
+        body.compact #zoom-select { font-size: 11px; padding: 2px; }
+        body.compact .content { padding: 10px; }
+        body.compact h1 { font-size: 18px; }
+        body.compact.theme-2077 h1 { font-size: 20px; padding: 4px 10px; margin-bottom: 10px; }
+        body.compact.theme-2077 h1::after { left: 12px; top: 4px; }
+        body.compact h3 { font-size: 13px; margin: 10px 0 6px; }
+        body.compact h4 { font-size: 13px; margin: 8px 0 4px; }
+        body.compact .status { margin: 4px 0 10px; font-size: 11px; }
+        body.compact .system-tray { gap: 4px; font-size: 11px; }
+        body.compact .tray-item { padding: 2px 5px; }
+        body.compact button { padding: 4px 7px; font-size: 11px; }
+        body.compact input,
+        body.compact textarea,
+        body.compact select { padding: 4px; margin: 3px 0; font-size: 11px; }
+        body.compact pre { max-height: 160px; padding: 7px; font-size: 11px; }
+        body.compact .dashboard { gap: 8px; margin: 8px 0; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+        body.compact .metric-card { padding: 8px; }
+        body.compact .metric-value { font-size: 16px; }
+        body.compact .metric-sub { font-size: 10px; }
+        body.compact .data-table { font-size: 11px; }
+        body.compact .data-table th,
+        body.compact .data-table td { padding: 3px 4px; }
+        body.compact .subtab { padding: 4px 8px; font-size: 11px; }
+        body.compact .footer { display: none; }
+
+        body.portrait-layout .layout { flex-direction: column; }
+        body.portrait-layout .sidebar {
+            position: static; width: 100%; height: auto; overflow: visible;
+            display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+            padding: 6px; border-right: none; border-bottom: 1px solid currentColor;
+        }
+        body.portrait-layout .brand { width: 100%; font-size: 12px; margin: 0 0 4px; }
+        body.portrait-layout .brand br { display: none; }
+        body.portrait-layout .tab { display: inline-block; width: auto; margin: 0; padding: 5px 6px; font-size: 10px; }
+        body.portrait-layout .theme-select-wrap,
+        body.portrait-layout .orientation-select-wrap,
+        body.portrait-layout .zoom-select-wrap { margin: 0 0 0 auto; padding: 0; border-top: none; }
+        body.portrait-layout .theme-select-wrap label,
+        body.portrait-layout .orientation-select-wrap label,
+        body.portrait-layout .zoom-select-wrap label { display: none; }
+        body.portrait-layout #theme-select,
+        body.portrait-layout #orientation-select,
+        body.portrait-layout #zoom-select { font-size: 10px; padding: 1px; max-width: 105px; }
+        body.portrait-layout .content { padding: 8px; }
+        body.portrait-layout h1 { font-size: 16px; }
+        body.portrait-layout.theme-2077 h1 { font-size: 17px; }
+        body.portrait-layout h4 { font-size: 12px; }
+        body.portrait-layout .topbar { gap: 6px; }
+        body.portrait-layout .system-tray { justify-content: flex-end; }
+        body.portrait-layout .tray-net-text { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+        body.portrait-layout .dashboard { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+        body.portrait-layout pre { max-height: 130px; }
+
+        /* Поворот всего интерфейса для физически развёрнутой панели. */
+        body.rotate-ccw, body.rotate-cw {
+            width: 100vh; height: 100vw; overflow-x: hidden;
+            transform-origin: top left;
+        }
+        body.rotate-ccw { transform: translateY(100vh) rotate(-90deg); }
+        body.rotate-cw  { transform: translateX(100vw) rotate(90deg); }
+        body.rotate-ccw .layout, body.rotate-cw .layout { min-height: 100%; }
+        body.rotate-ccw .sidebar, body.rotate-cw .sidebar { position: static; height: auto; }
+        body.rotate-ccw .footer, body.rotate-cw .footer { display: none; }
+    </style>
+</head>
+<body class="theme-phosphor">
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="brand">H4CK3R<br>T4M4G0TCH1</div>
+
+            <div class="tab active" onclick="showTab('wireless')">Wireless</div>
+            <div class="tab" onclick="showTab('network')">Network Recon</div>
+            <div class="tab" onclick="showTab('usb')">USB</div>
+            <div class="tab" onclick="showTab('remote')">Remote Access</div>
+            <div class="tab" onclick="showTab('stego')">Steganography</div>
+            <div class="tab" onclick="showTab('encodings')">Encodings</div>
+            <div class="tab" onclick="showTab('files')">Files</div>
+            <div class="tab" onclick="showTab('logs')">Logs &amp; Audit</div>
+            <div class="tab" onclick="showTab('system')">System</div>
+            <div class="tab" onclick="showTab('terminal')">Terminal</div>
+            <div class="tab" onclick="showTab('settings')">Настройки</div>
+
+            <div class="theme-select-wrap">
+                <label for="theme-select">Тема оформления</label>
+                <select id="theme-select" onchange="setTheme(this.value)">
+                    <option value="phosphor">Phosphor Terminal</option>
+                    <option value="cyberpunk">Cyberpunk Neon</option>
+                    <option value="ice">Ice Blue Recon</option>
+                    <option value="amber">Amber Vault</option>
+                    <option value="2077">Cyberpunk 2077</option>
+                    <option value="blueprint">Blueprint Drafting</option>
+                    <option value="bioluminescence">Bioluminescent Reef</option>
+                </select>
+            </div>
+
+            <div class="orientation-select-wrap">
+                <label for="orientation-select">Ориентация экрана</label>
+                <select id="orientation-select" onchange="setOrientation(this.value)">
+                    <option value="auto">Авто</option>
+                    <option value="landscape">Горизонтально (компактно)</option>
+                    <option value="portrait">Вертикально</option>
+                    <option value="portrait-ccw">Вертикально + поворот ↺</option>
+                    <option value="portrait-cw">Вертикально + поворот ↻</option>
+                </select>
+            </div>
+
+            <div class="zoom-select-wrap">
+                <label for="zoom-select">Масштаб</label>
+                <select id="zoom-select" onchange="setZoom(this.value)">
+                    <option value="100">100%</option>
+                    <option value="110">110%</option>
+                    <option value="125">125%</option>
+                    <option value="150">150%</option>
+                </select>
+            </div>
+        </nav>
+
+        <main class="content">
+            <div class="topbar">
+                <h1>H4CK3R T4M4G0TCH1</h1>
+                <div class="system-tray" aria-label="System tray">
+                    <div class="tray-item tray-clock" id="tray-clock" title="Время">--:--:--</div>
+                    <div class="tray-item tray-net" id="tray-network" title="Сеть">
+                        <i class="tray-dot" aria-hidden="true"></i>
+                        <span id="tray-network-text" class="tray-net-text">...</span>
+                    </div>
+                    <div class="tray-item tray-lang" id="tray-language" role="button" tabindex="0"
+                         title="Язык" onclick="toggleLanguage()"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLanguage()}">RU</div>
+                    <div class="tray-notify-wrap">
+                        <div class="tray-item tray-notify" role="button" tabindex="0"
+                             title="Уведомления" onclick="toggleNotifyPanel()"
+                             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleNotifyPanel()}">
+                            ⚑<span class="notify-badge zero" id="notify-count">0</span>
+                        </div>
+                        <div class="notify-panel" id="notify-panel" onclick="event.stopPropagation()">
+                            <div class="notify-head">
+                                <span id="notify-title">Уведомления</span>
+                                <button id="notify-clear" onclick="clearNotifications()">Очистить</button>
+                            </div>
+                            <div id="notify-list" class="notify-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="status" id="status-line">● подключение к бэкенду...</div>
+            <pre id="attacks-catalog-out" style="display:none"></pre>
+
+            <!-- Wireless -->
+            <div id="wireless" class="panel active">
+                <h3>Wi-Fi Scan</h3>
+                <button onclick="callApi('/api/wireless/scan', 'wireless-out')">Scan Networks</button>
+                <pre id="wireless-out">Нажмите кнопку для сканирования...</pre>
+
+                <h3>Connect to Wi-Fi</h3>
+                <div class="row">
+                    <input type="text" id="ssid" placeholder="SSID">
+                    <input type="password" id="wifi-pass" placeholder="Password (пусто = открытая сеть)">
+                </div>
+                <label>Интерфейс (необязательно, например wlan0)</label>
+                <input type="text" id="wifi-iface" placeholder="авто">
+                <button onclick="connectWifi()">Connect</button>
+                <pre id="connect-out"></pre>
+
+                <h3>Ping</h3>
+                <div class="row">
+                    <input type="text" id="ping-host" placeholder="host или IP">
+                    <input type="text" id="ping-count" placeholder="4">
+                    <button onclick="wifiPing()">Ping</button>
+                </div>
+                <pre id="ping-out"></pre>
+
+                <h3>Детальный скан</h3>
+                <p class="hint">BSSID, SSID, канал, частота, ширина, шифр, WPS. Используется nmcli, при его отсутствии — разбор iw scan.</p>
+                <button onclick="callApi('/api/wireless/detailed_scan', 'detail-out')">Detailed Scan</button>
+                <pre id="detail-out"></pre>
+
+                <h3>Захват handshake</h3>
+                <div class="row">
+                    <input type="text" id="cap-iface" placeholder="wlan0">
+                    <input type="text" id="cap-channel" placeholder="канал (пусто = все)">
+                    <input type="text" id="cap-bssid" placeholder="BSSID (необязательно)">
+                    <input type="text" id="cap-duration" placeholder="30">
+                </div>
+                <button onclick="captureHandshake()">Capture handshake</button>
+                <pre id="capture-out"></pre>
+                <div id="capture-links"></div>
+                <p class="hint">Нужен адаптер с поддержкой monitor mode. Интерфейс временно переводится в monitor и возвращается в managed. Файлы .cap можно проверить через aircrack-ng.</p>
+
+                <h3>Список клиентов AP</h3>
+                <div class="row">
+                    <input type="text" id="clients-iface" placeholder="wlan0">
+                    <button onclick="wifiClients()">Station Dump</button>
+                </div>
+                <pre id="clients-out"></pre>
+
+                <h3>Мощность сигнала (dBm)</h3>
+                <div class="row">
+                    <input type="text" id="link-iface" placeholder="wlan0">
+                    <button onclick="refreshLink()">Link status</button>
+                    <label style="margin:0"><input type="checkbox" id="link-auto" onchange="toggleLinkAuto()" style="margin:0"> авто (2 с)</label>
+                </div>
+                <pre id="link-out">Нажмите Link status...</pre>
+
+                <h3>Атаки Wireless</h3>
+                <p class="hint">Evil Twin, Deauth Flood, Handshake Sniffing, PMKID Harvesting, WPS PIN Bruteforce. Сначала «Команда», затем «Запустить».</p>
+                <div id="attacks-wireless" class="attack-grid"></div>
+
+                <p class="hint">Renegade не имеет встроенного Wi-Fi: подключите USB Wi-Fi адаптер.</p>
+            </div>
+
+            <!-- Network Recon -->
+            <div id="network" class="panel">
+                <h3>ARP-скан локальной сети</h3>
+                <p class="hint">Приоритет: <code>arp-scan --localnet</code>, резерв: <code>ip neigh</code>.</p>
+                <button onclick="callApi('/api/network/arp', 'net-arp-out')">ARP scan</button>
+                <pre id="net-arp-out"></pre>
+
+                <h3>Nmap (локальная подсеть)</h3>
+                <div class="row">
+                    <input type="text" id="nmap-target" placeholder="цель (пусто = локальная подсеть)">
+                    <select id="nmap-mode">
+                        <option value="discovery">Обнаружение хостов (-sn)</option>
+                        <option value="ports">100 популярных TCP-портов</option>
+                    </select>
+                    <button onclick="runNmap()">Nmap scan</button>
+                </div>
+                <pre id="net-nmap-out"></pre>
+
+                <h3>Мониторинг трафика</h3>
+                <div class="row">
+                    <input type="text" id="cap-interface" placeholder="any">
+                    <input type="text" id="cap-seconds" placeholder="10 сек">
+                    <input type="text" id="cap-packets" placeholder="200 пакетов">
+                    <select id="cap-tool">
+                        <option value="auto">tcpdump (если есть)</option>
+                        <option value="tcpdump">tcpdump</option>
+                        <option value="tshark">tshark</option>
+                    </select>
+                    <button onclick="captureTraffic()">Capture</button>
+                </div>
+                <pre id="net-capture-out"></pre>
+                <div id="net-capture-links"></div>
+
+                <h3>Honeypot-порты (23 / 21 / 80 / 554)</h3>
+                <div class="row">
+                    <input type="text" id="hp-ports" placeholder="23,21,80,554">
+                    <button onclick="honeypotStart()">Start</button>
+                    <button onclick="honeypotStop()">Stop</button>
+                    <button onclick="honeypotStatus()">Status</button>
+                    <label style="margin:0"><input type="checkbox" id="hp-auto" onchange="toggleHoneypotAuto()" style="margin:0"> авто (3 с)</label>
+                </div>
+                <pre id="honeypot-out">Нажмите Status...</pre>
+                <p class="hint">Ловушки слушают 0.0.0.0 и фиксируют IP:порт подключившегося и первые байты запроса.</p>
+
+                <h3>Атаки Network Recon</h3>
+                <p class="hint">ARP Scan, Nmap Port Scan, ARP Spoofing, DNS Spoofing. Запуск только по разрешённым шаблонам.</p>
+                <div id="attacks-network" class="attack-grid"></div>
+            </div>
+
+            <!-- USB -->
+            <div id="usb" class="panel">
+                <h3>USB Devices</h3>
+                <button onclick="callApi('/api/usb/list', 'usb-out')">List USB Devices</button>
+                <pre id="usb-out"></pre>
+
+                <h3>Mounted Storage</h3>
+                <button onclick="callApi('/api/usb/mount_status', 'usb-mount-out')">Check Mounts</button>
+                <pre id="usb-mount-out"></pre>
+
+                <h3>Атаки USB</h3>
+                <p class="hint">BadUSB (HID Injection), Data Exfiltration (Storage), Autorun Payload. Скрипты создаются в /tmp/tamagotchi-attacks.</p>
+                <div id="attacks-usb" class="attack-grid"></div>
+            </div>
+
+            <!-- Remote Access -->
+            <div id="remote" class="panel">
+                <h3>Remote Services (входящие)</h3>
+                <button onclick="callApi('/api/remote/status', 'remote-out')">Check Status (SSH/VNC)</button>
+                <pre id="remote-out"></pre>
+
+                <h3>Start VNC на этой плате</h3>
+                <div class="row">
+                    <input type="password" id="vnc-pass" placeholder="Пароль VNC">
+                    <input type="text" id="vnc-display" placeholder="DISPLAY (:0)">
+                    <input type="text" id="vnc-port" placeholder="5900">
+                </div>
+                <button onclick="startVnc()">Start x11vnc</button>
+                <pre id="vnc-out"></pre>
+                <p class="hint">Без пароля x11vnc слушает только localhost. Если DISPLAY не задан, автоматически поднимается Xvfb :99.</p>
+
+                <h3>SSH → другое устройство</h3>
+                <div class="row">
+                    <input type="text" id="ssh-host" placeholder="host">
+                    <input type="text" id="ssh-port" placeholder="22">
+                    <input type="text" id="ssh-user" placeholder="user">
+                    <input type="password" id="ssh-pass" placeholder="password (или ключ)">
+                </div>
+                <label>Команда на удалённом устройстве</label>
+                <input type="text" id="ssh-command" placeholder="whoami; hostname; uptime" style="width:100%">
+                <button onclick="remoteSsh()">SSH exec</button>
+                <pre id="remote-ssh-out"></pre>
+
+                <h3>VNC → другое устройство</h3>
+                <div class="row">
+                    <input type="text" id="vnc-host" placeholder="host удалённого VNC">
+                    <input type="text" id="vnc-port-out" placeholder="5900">
+                </div>
+                <button onclick="remoteVnc()">Open VNC viewer</button>
+                <button onclick="remoteProbe('vnc')">Probe 5900</button>
+                <pre id="remote-vnc-out"></pre>
+
+                <h3>TCP probe → другое устройство</h3>
+                <div class="row">
+                    <input type="text" id="probe-host" placeholder="host">
+                    <input type="text" id="probe-port" placeholder="22">
+                </div>
+                <button onclick="remoteProbe('tcp')">Probe port</button>
+                <pre id="remote-probe-out"></pre>
+
+                <h3>Атаки Remote Access</h3>
+                <p class="hint">Credential Bruteforce, Reverse Shell Dropper, Web Shell Upload, Exploit Delivery. Инструменты должны быть установлены на плате.</p>
+                <div id="attacks-remote" class="attack-grid"></div>
+            </div>
+
+            <!-- Steganography -->
+            <div id="stego" class="panel">
+                <div class="subtabs">
+                    <div class="subtab active" onclick="showStego('encode')">Encode</div>
+                    <div class="subtab" onclick="showStego('decode')">Decode</div>
+                    <div class="subtab" onclick="showStego('analyze')">Анализ</div>
+                </div>
+
+                <div id="stego-encode" class="subpanel active">
+                    <h3>Hide data in PNG</h3>
+                    <label>Формат</label>
+                    <select id="stego-mode" onchange="stegoModeChanged()">
+                        <option value="extended">TAMA v1 — файл, пароль, сжатие, 1–4 бита</option>
+                        <option value="compat">Compat — stylesuxx.github.io (только текст)</option>
+                    </select>
+
+                    <label>Контейнер (PNG)</label>
+                    <input type="file" id="cover-file" accept="image/png" onchange="analyzeCover()">
+                    <pre id="stego-capacity">Выберите PNG, чтобы увидеть ёмкость...</pre>
+
+                    <div id="stego-ext-options">
+                        <label>Что скрыть</label>
+                        <select id="stego-payload-kind" onchange="stegoPayloadChanged()">
+                            <option value="text">Текст</option>
+                            <option value="file">Файл (любой формат)</option>
+                        </select>
+
+                        <div id="stego-text-wrap">
+                            <label>Скрываемое сообщение</label>
+                            <textarea id="stego-message" rows="3" placeholder="Введите текст..." oninput="updateBinary()"></textarea>
+                        </div>
+
+                        <div id="stego-file-wrap" style="display:none">
+                            <label>Файл для сокрытия</label>
+                            <input type="file" id="stego-secret-file">
+                            <label>Имя файла внутри контейнера (необязательно)</label>
+                            <input type="text" id="stego-filename" placeholder="secret.bin">
+                        </div>
+
+                        <div class="row">
+                            <div>
+                                <label>Пароль (PBKDF2 + HMAC-SHA256)</label>
+                                <input type="password" id="stego-password" placeholder="пусто = без шифрования" autocomplete="new-password">
+                            </div>
+                            <div>
+                                <label>Бит на канал</label>
+                                <select id="stego-bpc">
+                                    <option value="1">1 — незаметно</option>
+                                    <option value="2">2 — больше данных</option>
+                                    <option value="3">3 — заметный шум</option>
+                                    <option value="4">4 — максимум</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label style="display:flex;gap:8px;align-items:center;margin-top:8px">
+                            <input type="checkbox" id="stego-compress" checked style="width:auto;margin:0">
+                            Сжимать данные (zlib, если это уменьшает размер)
+                        </label>
+                    </div>
+
+                    <div id="stego-compat-note" style="display:none">
+                        <label>Скрываемое сообщение</label>
+                        <textarea id="stego-compat-message" rows="3" placeholder="Текст для compat-формата..." oninput="updateBinary()"></textarea>
+                    </div>
+
+                    <label>Бинарное представление (compat)</label>
+                    <textarea id="binary-out" rows="2" readonly></textarea>
+                    <button onclick="encodeStego()">Encode</button>
+                    <pre id="stego-out">Выберите PNG и введите данные...</pre>
+                    <div id="stego-result" style="display:none">
+                        <label>Готовое изображение (правый клик → сохранить)</label>
+                        <img id="stego-img" alt="stego result">
+                        <a id="stego-download" download="tamagotchi-hidden.png">[ скачать PNG ]</a>
+                    </div>
+                </div>
+
+                <div id="stego-decode" class="subpanel">
+                    <h3>Extract data from PNG</h3>
+                    <label>Изображение с данными (PNG)</label>
+                    <input type="file" id="decode-file" accept="image/png">
+                    <div class="row">
+                        <div>
+                            <label>Режим</label>
+                            <select id="stego-decode-mode">
+                                <option value="auto">Авто (TAMA / compat)</option>
+                                <option value="extended">Только TAMA v1</option>
+                                <option value="compat">Только compat</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Пароль</label>
+                            <input type="password" id="stego-decode-password" placeholder="если зашифровано" autocomplete="current-password">
+                        </div>
+                    </div>
+                    <button onclick="decodeStego()">Decode</button>
+                    <pre id="stego-decode-out">Выберите PNG...</pre>
+                    <label>Скрытое сообщение</label>
+                    <textarea id="decoded-message" rows="4" readonly></textarea>
+                    <label>Бинарное представление</label>
+                    <textarea id="decoded-binary" rows="2" readonly></textarea>
+                    <label>Hex (первые 128 байт)</label>
+                    <textarea id="decoded-hex" rows="2" readonly></textarea>
+                    <div id="stego-file-result" style="display:none">
+                        <label>Извлечённый файл</label>
+                        <a id="stego-file-download" download="secret.bin">[ скачать файл ]</a>
+                        <span id="stego-file-meta"></span>
+                    </div>
+                </div>
+
+                <div id="stego-analyze" class="subpanel">
+                    <h3>Ёмкость и параметры PNG</h3>
+                    <label>PNG-контейнер</label>
+                    <input type="file" id="analyze-file" accept="image/png" onchange="analyzeStegoFile()">
+                    <button onclick="analyzeStegoFile()">Анализировать</button>
+                    <pre id="stego-analyze-out">Выберите PNG...</pre>
+                </div>
+
+                <p class="hint">Compat совместим с https://stylesuxx.github.io/steganography/ (LSB R/G/B, без пароля).
+                TAMA v1 добавляет заголовок, произвольные файлы, zlib-сжатие, пароль (PBKDF2-HMAC-SHA256 +
+                потоковый шифр + HMAC-тег) и 1–4 бита на канал. Чем больше бит, тем выше ёмкость и заметнее шум.</p>
+            </div>
+
+            <!-- Encodings -->
+            <div id="encodings" class="panel">
+                <h3>Кодировки и шифры</h3>
+                <div class="row">
+                    <select id="enc-algorithm">
+                        <option value="base64">Base64</option>
+                        <option value="base32">Base32</option>
+                        <option value="base16">Base16 (hex)</option>
+                        <option value="base85">Base85</option>
+                        <option value="base58">Base58</option>
+                        <option value="aes">AES-256-CBC</option>
+                        <option value="des">DES-CBC</option>
+                        <option value="3des">3DES-CBC</option>
+                        <option value="blowfish">Blowfish-CBC</option>
+                        <option value="gost">GOST / Magma CBC</option>
+                        <option value="rot13">ROT13</option>
+                        <option value="atbash">Atbash</option>
+                        <option value="vigenere">Vigenère</option>
+                    </select>
+                    <select id="enc-mode">
+                        <option value="encrypt">Encode / Encrypt</option>
+                        <option value="decrypt">Decode / Decrypt</option>
+                    </select>
+                    <button onclick="encodingConvert()">Convert</button>
+                </div>
+                <label>Text / ciphertext</label>
+                <textarea id="enc-text" rows="5" placeholder="Введите текст или base64 шифротекст..."></textarea>
+                <div class="row">
+                    <input type="text" id="enc-key" placeholder="пароль / ключ шифра / Vigenère-ключ">
+                    <input type="text" id="enc-iv" placeholder="IV hex (GOST, по умолчанию 00...00)">
+                    <select id="enc-variant">
+                        <option value="magma">GOST: Magma</option>
+                        <option value="cryptopro">GOST: CryptoPro</option>
+                    </select>
+                </div>
+                <pre id="enc-out"></pre>
+                <label>Результат</label>
+                <textarea id="enc-result" rows="4" readonly></textarea>
+                <p class="hint">AES/DES/Blowfish: PBKDF2 + salt, результат в base64. GOST: ключ 32 байта hex, IV 8 байт hex, CBC + PKCS#7.</p>
+            </div>
+
+            <!-- Files -->
+            <div id="files" class="panel">
+                <h3>Менеджер файлов</h3>
+                <div class="row">
+                    <input type="text" id="files-path" placeholder="~">
+                    <button onclick="filesList()">List</button>
+                    <button onclick="filesPathUp()">..</button>
+                </div>
+                <pre id="files-out">Нажмите List...</pre>
+                <div id="files-entries"></div>
+
+                <h3>Загрузка файла</h3>
+                <div class="row">
+                    <input type="text" id="upload-path" placeholder="~ (каталог)">
+                    <input type="file" id="upload-file">
+                    <label style="margin:0"><input type="checkbox" id="upload-overwrite" style="margin:0"> перезаписать</label>
+                    <button onclick="filesUpload()">Upload</button>
+                </div>
+                <pre id="upload-out"></pre>
+
+                <h3>Запуск .sh</h3>
+                <div class="row">
+                    <input type="text" id="sh-path" placeholder="/root/script.sh">
+                    <input type="text" id="sh-timeout" placeholder="120">
+                    <label style="margin:0"><input type="checkbox" id="sh-confirm" style="margin:0"> подтверждаю запуск</label>
+                    <button onclick="filesRunSh()">Run .sh</button>
+                </div>
+                <pre id="sh-out"></pre>
+
+                <h3>Удаление файла</h3>
+                <div class="row">
+                    <input type="text" id="delete-path" placeholder="/root/file.txt">
+                    <label style="margin:0"><input type="checkbox" id="delete-confirm" style="margin:0"> подтверждаю удаление</label>
+                    <button onclick="filesDelete()">Delete</button>
+                </div>
+                <pre id="delete-out"></pre>
+                <p class="hint">Разрешены каталоги /root, /home, /opt/tamagotchi, /tmp, /mnt, /media. Запуск только .sh и только с подтверждением.</p>
+            </div>
+
+            <!-- Logs & Audit -->
+            <div id="logs" class="panel">
+                <h3>Логи и аудит</h3>
+                <div class="row">
+                    <button onclick="logsApi('dmesg')">dmesg | tail</button>
+                    <button onclick="logsApi('journal')">journalctl -n 50</button>
+                    <button onclick="logsApi('last')">last -n 10</button>
+                    <button onclick="logsApi('lastb')">lastb</button>
+                    <button onclick="logsApi('who')">who</button>
+                    <button onclick="logsApi('w')">w</button>
+                    <button onclick="logsApi('all')">Всё сразу</button>
+                </div>
+                <pre id="logs-out">Нажмите кнопку...</pre>
+
+                <h3>Экспорт логов</h3>
+                <div class="row">
+                    <select id="logs-export-kind">
+                        <option value="all">Все логи</option>
+                        <option value="dmesg">dmesg</option>
+                        <option value="journal">journalctl</option>
+                        <option value="last">last</option>
+                        <option value="lastb">lastb</option>
+                        <option value="who">who</option>
+                        <option value="w">w</option>
+                    </select>
+                    <button onclick="logsExport()">Download .txt</button>
+                </div>
+            </div>
+
+            <!-- System -->
+            <div id="system" class="panel">
+                <div class="row">
+                    <h3 style="margin:0;border:0;padding:0">System dashboard</h3>
+                    <button onclick="systemRefresh()">Refresh</button>
+                    <label style="margin:0"><input type="checkbox" id="system-auto" onchange="toggleSystemAuto()" style="margin:0"> авто (5 с)</label>
+                    <span class="updated" id="system-updated"></span>
+                </div>
+                <p class="hint">Показатели CPU, памяти, дисков, сети и процессов одноплатника. Доступно также по адресу <code>?tab=system</code>.</p>
+                <div id="system-cards" class="dashboard"></div>
+
+                <h3>Диски</h3>
+                <table class="data-table" id="system-disks"><tbody><tr><td class="hint">Нажмите Refresh...</td></tr></tbody></table>
+
+                <h3>Сетевые интерфейсы</h3>
+                <table class="data-table" id="system-network"><tbody><tr><td class="hint">Нажмите Refresh...</td></tr></tbody></table>
+
+                <h3>Топ процессов</h3>
+                <table class="data-table" id="system-processes"><tbody><tr><td class="hint">Нажмите Refresh...</td></tr></tbody></table>
+
+                <h3>Сырые показатели</h3>
+                <pre id="system-out">Нажмите Refresh...</pre>
+            </div>
+
+            <!-- Terminal -->
+            <div id="terminal" class="panel">
+                <h3>Quick console (этот одноплатник)</h3>
+                <div class="row">
+                    <select id="console-cmd">
+                        <option value="uptime">uptime</option>
+                        <option value="whoami">whoami</option>
+                        <option value="kernel">uname -a</option>
+                        <option value="ip">ip -br a</option>
+                        <option value="routes">ip route</option>
+                        <option value="disk">df -h</option>
+                        <option value="memory">free -h</option>
+                        <option value="usb">lsusb</option>
+                        <option value="block">lsblk</option>
+                        <option value="processes">ps aux</option>
+                        <option value="wifi">iw dev</option>
+                        <option value="services">systemctl list-units</option>
+                        <option value="temperature">temperature</option>
+                        <option value="connections">ss -tulpn</option>
+                        <option value="dmesg">dmesg (последние 200 строк)</option>
+                        <option value="internet">ping 1.1.1.1</option>
+                    </select>
+                    <button onclick="runConsole()">Run</button>
+                </div>
+                <pre id="console-out">Выберите команду из списка и нажмите Run.</pre>
+                <p class="hint">Выполняются только команды из whitelist в server.py (CONSOLE_COMMANDS).</p>
+            </div>
+
+            <!-- Настройки -->
+            <div id="settings" class="panel">
+                <div class="subtabs">
+                    <div class="subtab active" onclick="showSettingsSub('manual')">Мануал</div>
+                    <div class="subtab" onclick="showSettingsSub('config')">Параметры</div>
+                </div>
+
+                <div id="settings-manual" class="subpanel active">
+                    <h3>Полный мануал: H4CK3R T4M4G0TCH1</h3>
+                    <p class="hint">
+                        Инструкция по всем разделам консоли. Разделы раскрываются по клику;
+                        поиск фильтрует их по тексту. Кнопка «Печать» готовит страницу к печати/PDF.
+                    </p>
+                    <div class="manual-tools">
+                        <input id="manual-filter" type="search" placeholder="Поиск: USB, handshake, token, порт..." oninput="filterManual(this.value)">
+                        <button onclick="setManualOpen(true)">Развернуть всё</button>
+                        <button onclick="setManualOpen(false)">Свернуть всё</button>
+                        <button onclick="window.print()">Печать</button>
+                    </div>
+                    <div class="manual-toc">
+                        <a href="#man-start" onclick="return openManual('man-start')">01 Старт</a>
+                        <a href="#man-ui" onclick="return openManual('man-ui')">02 Интерфейс</a>
+                        <a href="#man-attacks" onclick="return openManual('man-attacks')">03 Атаки</a>
+                        <a href="#man-system" onclick="return openManual('man-system')">04 System</a>
+                        <a href="#man-wireless" onclick="return openManual('man-wireless')">05 Wireless</a>
+                        <a href="#man-network" onclick="return openManual('man-network')">06 Network</a>
+                        <a href="#man-usb" onclick="return openManual('man-usb')">07 USB/OTG</a>
+                        <a href="#man-remote" onclick="return openManual('man-remote')">08 Remote</a>
+                        <a href="#man-stego" onclick="return openManual('man-stego')">09 Stego</a>
+                        <a href="#man-enc" onclick="return openManual('man-enc')">10 Encodings</a>
+                        <a href="#man-files" onclick="return openManual('man-files')">11 Files</a>
+                        <a href="#man-logs" onclick="return openManual('man-logs')">12 Logs</a>
+                        <a href="#man-terminal" onclick="return openManual('man-terminal')">13 Terminal</a>
+                        <a href="#man-config" onclick="return openManual('man-config')">14 Настройки</a>
+                        <a href="#man-service" onclick="return openManual('man-service')">15 Сервис</a>
+                        <a href="#man-security" onclick="return openManual('man-security')">16 Безопасность</a>
+                        <a href="#man-trouble" onclick="return openManual('man-trouble')">17 Диагностика</a>
+                        <a href="#man-api" onclick="return openManual('man-api')">18 Справочник</a>
+                    </div>
+
+                    <details class="manual-sec" id="man-start" open>
+                        <summary>01. Быстрый старт</summary>
+                        <div class="manual-body">
+                            <ol>
+                                <li>Плата <code>renegade</code> подключена к сети Ethernet, адрес по умолчанию — <code>192.168.1.36</code>.</li>
+                                <li>Откройте <code>https://192.168.1.36:8000/</code>. Браузер покажет предупреждение о самоподписанном сертификате — примите исключение один раз.</li>
+                                <li>Если HTTPS не открывается (прокси, старый браузер), используйте <code>http://192.168.1.36:8111/</code> — тот же интерфейс и API без TLS.</li>
+                                <li>Войдите по HTTP Basic Auth: логин <code>h4ck3r</code>, пароль <code>root</code> (если не меняли).</li>
+                                <li>Киоск на самой плате после входа в LightDM сам открывает Chromium на дашборде <code>?tab=system&amp;orientation=portrait-ccw</code>.</li>
+                            </ol>
+                            <p>Информационный сайт проекта без авторизации: <code>http://192.168.1.36:8080/</code>.</p>
+                            <p class="hint">Сразу после первого входа смените пароль веб-доступа (раздел 16) и проверьте, что порт 8111 вам действительно нужен.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-ui">
+                        <summary>02. Интерфейс и отображение</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>Сайдбар</b> — 11 разделов: Wireless, Network Recon, USB, Remote Access, Steganography, Encodings, Files, Logs &amp; Audit, System, Terminal, Настройки. Активная вкладка подсвечена и попадает в URL как <code>?tab=system</code>.</li>
+                                <li><b>Системный трей</b> справа сверху: часы, индикатор сети с IP, переключатель языка <code>RU/EN</code>, колокольчик уведомлений. Уведомления показываются всплывающими плашками и хранятся в истории (до 30 записей), историю можно очистить.</li>
+                                <li><b>Язык</b> переключает подписи трея и уведомлений; тексты разделов и этот мануал остаются на русском.</li>
+                                <li><b>Темы</b> — 7 вариантов (Phosphor Terminal, Cyberpunk Neon, Ice Blue Recon, Amber Vault, Cyberpunk 2077, Blueprint Drafting, Bioluminescent Reef). Выбор хранится в <code>localStorage</code>.</li>
+                                <li><b>Ориентация</b> — «Авто», «Горизонтально (компактно)», «Вертикально», «Вертикально + поворот ↺/↻». Поворот нужен, если панель физически стоит вертикально, а X11 отдаёт 1920x1080. Если текст вверх ногами — смените ↺ на ↻.</li>
+                                <li><b>Масштаб</b> — 100/110/125/150%. В киоске Chromium дополнительно использует <code>--force-device-scale-factor=1.25</code>.</li>
+                            </ul>
+                            <p>Параметры URL: <code>?tab=system</code>, <code>?orientation=portrait-ccw</code>, <code>?zoom=125</code>. Их можно комбинировать: <code>?tab=usb&amp;orientation=landscape&amp;zoom=110</code>.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-attacks">
+                        <summary>03. Карточки атак: как запускать</summary>
+                        <div class="manual-body">
+                            <p>Карточки есть в разделах Wireless, Network Recon, USB и Remote Access — всего 16 атак. Каждая карточка содержит описание, поля параметров и кнопки <b>«Команда»</b> и <b>«Запустить»</b>.</p>
+                            <ol>
+                                <li><b>Команда</b> — предпросмотр: показывает готовую команду/скрипт и список недостающих инструментов. Ничего не выполняет.</li>
+                                <li><b>Запустить</b> — выполняет шаблон с таймаутом (по умолчанию 30 с, допустимо 5..180 с). Результат и сгенерированный скрипт выводятся в ответе.</li>
+                                <li>Параметры проверяются на бэкенде: MAC, IP/подсеть, канал, интерфейс, порт, путь, URL. Недопустимые значения отклоняются.</li>
+                                <li>Скриптовые варианты сохраняются в <code>/tmp/tamagotchi-attacks/&lt;attack&gt;-&lt;variant&gt;.sh</code>.</li>
+                            </ol>
+                            <p>Свободный shell из браузера недоступен: выполняются только команды из whitelist <code>ATTACKS</code> в <code>server.py</code>. Многие инструменты не входят в базовый образ Armbian — установите их через <code>apt-get install</code>, ориентируясь на список «Не найдены инструменты».</p>
+                            <div class="manual-warn">Запускайте атаки только на собственных устройствах и сетях либо при наличии письменного разрешения. Ответственность за использование лежит на вас.</div>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-system">
+                        <summary>04. System — дашборд платы</summary>
+                        <div class="manual-body">
+                            <p>Показывает состояние одноплатника: CPU (загрузка, частоты, температура), память, диски, сеть и топ процессов. Кнопка <b>Refresh</b> обновляет данные, чекбокс <b>авто (5 с)</b> включает периодическое обновление.</p>
+                            <table class="data-table">
+                                <tbody>
+                                    <tr><td>Карточки</td><td>CPU, RAM, диск, сеть, температура, uptime и процессы.</td></tr>
+                                    <tr><td>Диски</td><td>Точки монтирования, занято/всего, процент.</td></tr>
+                                    <tr><td>Сеть</td><td>Интерфейсы, адреса, RX/TX.</td></tr>
+                                    <tr><td>Процессы</td><td>Топ по CPU и памяти.</td></tr>
+                                    <tr><td>Сырые данные</td><td>Текст метрик для диагностики.</td></tr>
+                                </tbody>
+                            </table>
+                            <p>Дашборд также открывается напрямую: <code>?tab=system</code> — именно этот URL использует киоск.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-wireless">
+                        <summary>05. Wireless — Wi-Fi адаптер</summary>
+                        <div class="manual-body">
+                            <p class="manual-warn">У Renegade нет встроенного Wi-Fi. Нужен USB Wi-Fi адаптер (желательно с поддержкой monitor mode). Вставьте его в верхний USB 2.0 или USB 3.0 порт: нижний OTG-порт в текущей конфигурации работает как устройство.</p>
+                            <ul>
+                                <li><b>Scan Networks</b> — список сетей через <code>iw dev &lt;iface&gt; scan</code>.</li>
+                                <li><b>Connect to Wi-Fi</b> — SSID, пароль (пусто = открытая сеть) и необязательный интерфейс. Адрес выдаётся systemd-networkd.</li>
+                                <li><b>Ping</b> — проверка доступности хоста (<code>ping -c N -W 2</code>).</li>
+                                <li><b>Detailed Scan</b> — BSSID, SSID, канал, частота, ширина, шифрование, WPS. Используется <code>nmcli</code>, при его отсутствии — разбор <code>iw scan</code>.</li>
+                                <li><b>Capture handshake</b> — временно переводит адаптер в monitor mode и снимает handshake через <code>airodump-ng</code>. Файлы <code>.cap</code> лежат в <code>/tmp/tamagotchi-captures</code> и доступны по ссылкам; проверка — <code>aircrack-ng &lt;cap&gt;</code>.</li>
+                                <li><b>Station Dump</b> — клиенты точки доступа через <code>iw dev wlan0 station dump</code>.</li>
+                                <li><b>Link status</b> — мощность сигнала в dBm; чекбокс «авто (2 с)» обновляет автоматически.</li>
+                            </ul>
+                            <p>Атаки раздела: Evil Twin, Deauth Flood, Handshake Sniffing, PMKID Harvesting, WPS PIN Bruteforce.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-network">
+                        <summary>06. Network Recon — сеть и трафик</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>ARP scan</b> — <code>arp-scan --localnet</code>, при отсутствии утилиты разбор <code>ip neigh</code>.</li>
+                                <li><b>Nmap scan</b> — обнаружение хостов (<code>-sn</code>) или 100 популярных TCP-портов. Пустая цель = локальная подсеть из <code>ip -4 addr</code>.</li>
+                                <li><b>Capture</b> — короткий захват <code>tcpdump</code> или <code>tshark</code> в <code>.pcap</code>; сводка по протоколам и IP выводится на странице, файл можно скачать.</li>
+                                <li><b>Honeypot</b> — слушатели на портах 23/21/80/554 (список можно изменить). Start/Stop/Status, автообновление раз в 3 с. Фиксируются IP:порт подключившегося и первые байты запроса.</li>
+                            </ul>
+                            <p>Атаки раздела: ARP Scan, Nmap Port Scan, ARP Spoofing (для MITM включите <code>ip_forward</code>), DNS Spoofing (файл hosts должен лежать в <code>/opt/tamagotchi</code> или <code>/tmp</code>).</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-usb">
+                        <summary>07. USB и gadget-режим OTG</summary>
+                        <div class="manual-body">
+                            <p><b>USB Devices</b> — <code>lsusb</code>; <b>Mounted Storage</b> — состояние накопителей и точек монтирования.</p>
+                            <h4>OTG-порт и режим устройства</h4>
+                            <p>USB-атаки работают только через <b>нижний USB 2.0 Type-A рядом с Ethernet</b> — это OTG-контроллер <code>usb@ff580000</code>. Он переведён из режима <code>host</code> в <code>peripheral</code>:</p>
+                            <pre>cat /proc/device-tree/usb@ff580000/dr_mode   # peripheral
+ls /sys/class/udc                            # ff580000.usb</pre>
+                            <ul>
+                                <li>Overlay: <code>/boot/overlay-user/usb-otg.dtbo</code> (свойство <code>dr_mode = "peripheral"</code>).</li>
+                                <li>В <code>/boot/armbianEnv.txt</code> добавлено <code>user_overlays=usb-otg</code>.</li>
+                                <li>Модуль <code>libcomposite</code> грузится автоматически через <code>/etc/modules-load.d/tamagotchi-usb-gadget.conf</code>.</li>
+                            </ul>
+                            <p>Подключите нижний OTG-порт кабелем к ПК-хосту: плата определится как USB-устройство. Верхний USB 2.0 и USB 3.0 остаются обычными host-портами. В device-режиме нижний порт нельзя использовать как хост.</p>
+                            <h4>Атаки</h4>
+                            <ul>
+                                <li><b>BadUSB (HID Injection)</b> — создаёт HID-клавиатуру и устройство <code>/dev/hidg0</code>. Payload — ваш скрипт, который пишет 8-байтовые HID-отчёты в <code>/dev/hidg0</code> (модификатор, резерв, до 6 кодов клавиш).</li>
+                                <li><b>Data Exfiltration (Mass Storage)</b> — создаёт LUN с образом (по умолчанию <code>/tmp/tamagotchi-attacks/exfil.img</code>, 64 МБ), который можно смонтировать на другом ПК.</li>
+                                <li><b>Autorun Payload</b> — только готовит <code>autorun.inf</code> и правило udev в <code>/tmp/tamagotchi-attacks</code>; само по себе USB-устройство не создаёт.</li>
+                            </ul>
+                            <p>Откат: удалите строку <code>user_overlays=usb-otg</code> из <code>/boot/armbianEnv.txt</code> (резервные копии <code>*.bak-*</code> лежат рядом) и перезагрузите плату.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-remote">
+                        <summary>08. Remote Access — VNC и SSH</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>Check Status</b> — состояние входящих SSH и VNC на этой плате.</li>
+                                <li><b>Start x11vnc</b> — поднимает VNC-сервер. Без пароля слушает только <code>localhost</code>, с паролем — на всех интерфейсах. Если DISPLAY не задан, бэкенд сам поднимает Xvfb <code>:99</code>. По умолчанию порт 5900.</li>
+                                <li><b>SSH → другое устройство</b> — host, порт, пользователь, пароль (или ключ) и команда. Пароль передаётся через <code>sshpass</code>.</li>
+                                <li><b>VNC → другое устройство</b> — открыть <code>vncviewer</code> на удалённый VNC или проверить порт 5900.</li>
+                                <li><b>TCP probe</b> — проверка доступности произвольного TCP-порта.</li>
+                            </ul>
+                            <p>Атаки раздела: Credential Bruteforce (<code>hydra</code>/<code>crowbar</code>), Reverse Shell Dropper (<code>msfvenom</code>), Web Shell Upload (<code>curl</code>/<code>wget</code>/Python), Exploit Delivery (<code>searchsploit</code>/<code>msfconsole</code>). Инструменты должны быть установлены на плате.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-stego">
+                        <summary>09. Steganography — PNG LSB</summary>
+                        <div class="manual-body">
+                            <p>Раздел состоит из трёх подвкладок: <b>Encode</b>, <b>Decode</b> и <b>Анализ</b>.</p>
+                            <p><b>Encode</b>: выберите PNG-контейнер (сразу показывается ёмкость), формат и данные, затем нажмите Encode. Результат можно сохранить кнопкой «скачать PNG» или правым кликом по изображению.</p>
+                            <p><b>Decode</b>: выберите PNG, при необходимости укажите пароль и режим (авто/TAMA/compat), нажмите Decode — появятся текст, бинарное и hex-представление. Если внутри был файл, появится ссылка на скачивание.</p>
+                            <p><b>Анализ</b>: показывает размеры PNG, число каналов R/G/B и оценку ёмкости для compat и для 1–4 бит на канал.</p>
+                            <p><b>Compat</b> полностью совместим с <code>https://stylesuxx.github.io/steganography/</code>:</p>
+                            <ul>
+                                <li>LSB каналов R/G/B; нечётные значения нормализуются (уменьшаются на 1);</li>
+                                <li>8 бит на символ (UTF-16 code unit, как <code>charCodeAt().toString(2)</code>);</li>
+                                <li>без пароля и без заголовка длины — хвостовые нули при декодировании отбрасываются;</li>
+                                <li>только текст и только PNG: JPEG теряет младшие биты при сжатии.</li>
+                            </ul>
+                            <p><b>TAMA v1</b> — расширенный формат:</p>
+                            <ul>
+                                <li>текст или произвольный файл (имя файла сохраняется в заголовке);</li>
+                                <li>необязательное zlib-сжатие;</li>
+                                <li>необязательный пароль: PBKDF2-HMAC-SHA256 (120 000 итераций, случайные salt/nonce), потоковый шифр и HMAC-тег целостности;</li>
+                                <li>1–4 бита на канал: больше ёмкость, но заметнее шум;</li>
+                                <li>точная длина полезной нагрузки, автоматическое определение формата при Decode.</li>
+                            </ul>
+                            <p class="hint">Compat: ёмкость примерно 3 бита на пиксель, сообщение ≈ (ширина × высота × 3) / 8 байт. TAMA v1: та же формула × bpc минус заголовок (53 байта + имя файла).</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-enc">
+                        <summary>10. Encodings — кодировки и шифры</summary>
+                        <div class="manual-body">
+                            <p>Выберите алгоритм и режим (<b>Encode/Encrypt</b> или <b>Decode/Decrypt</b>), введите текст/шифротекст и нажмите Convert. Результат появляется в поле «Результат».</p>
+                            <ul>
+                                <li><b>Base64, Base32, Base16 (hex), Base85, Base58, ROT13, Atbash</b> — без ключа.</li>
+                                <li><b>Vigenère</b> — ключ задаётся в поле «пароль / ключ».</li>
+                                <li><b>AES-256-CBC, DES-CBC, 3DES-CBC, Blowfish-CBC</b> — PBKDF2 + salt, результат в base64; ключ — пароль.</li>
+                                <li><b>GOST / Magma CBC</b> — ключ 32 байта hex, IV 8 байт hex, PKCS#7; вариант Magma или CryptoPro. IV по умолчанию нулевой.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-files">
+                        <summary>11. Files — менеджер файлов</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>List</b> — содержимое каталога, <b>..</b> — на уровень выше. По умолчанию <code>~</code>.</li>
+                                <li><b>Upload</b> — загрузка файла в указанный каталог; чекбокс «перезаписать» разрешает замену.</li>
+                                <li><b>Run .sh</b> — запуск только shell-скриптов, обязательно с чекбоксом «подтверждаю запуск»; таймаут задаётся в секундах.</li>
+                                <li><b>Delete</b> — удаление только с чекбоксом «подтверждаю удаление».</li>
+                                <li>Ссылки на скачивание появляются в списке файлов.</li>
+                            </ul>
+                            <p>Разрешены каталоги <code>/root</code>, <code>/home</code>, <code>/opt/tamagotchi</code>, <code>/tmp</code>, <code>/mnt</code>, <code>/media</code>. Пути вне их и с <code>..</code> отклоняются, имена очищаются.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-logs">
+                        <summary>12. Logs &amp; Audit — логи и аудит</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>dmesg | tail</b> — последние сообщения ядра.</li>
+                                <li><b>journalctl -n 50</b> — последние записи журнала systemd.</li>
+                                <li><b>last -n 10</b>, <b>lastb</b>, <b>who</b>, <b>w</b> — входы пользователей, неудачные попытки, активные сессии.</li>
+                                <li><b>Всё сразу</b> — выполняет набор и объединяет вывод.</li>
+                                <li><b>Экспорт</b> — выберите вид логов и скачайте <code>.txt</code>.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-terminal">
+                        <summary>13. Terminal — быстрая консоль</summary>
+                        <div class="manual-body">
+                            <p>Выполняет только команды из белого списка <code>CONSOLE_COMMANDS</code> в <code>server.py</code>: uptime, whoami, uname -a, ip -br a, ip route, df -h, free -h, lsusb, lsblk, ps aux, iw dev, systemctl list-units, температура, ss -tulpn, dmesg (последние 200 строк), ping 1.1.1.1.</p>
+                            <p>Выберите команду в списке и нажмите <b>Run</b>. Произвольный shell из браузера недоступен — это осознанное ограничение безопасности.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-config">
+                        <summary>14. Настройки — параметры консоли</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li><b>System Info</b> — хост, ОС, ядро/архитектура, uptime, температура, память, диск, IP, версия Python, адреса веб-доступа, статус API-токена.</li>
+                                <li><b>API token</b> — если на бэкенде задан <code>TAMA_TOKEN</code>, введите токен и нажмите Save token. Он хранится только в <code>localStorage</code> этого браузера и отправляется заголовком <code>X-Tamagotchi-Token</code>. Пустое значение + Save очищает токен.</li>
+                                <li><b>Ориентация и масштаб</b> — дублируют переключатели сайдбара; значения сохраняются в <code>localStorage</code> и могут задаваться через URL.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-service">
+                        <summary>15. Сервис, порты и автозапуск</summary>
+                        <div class="manual-body">
+                            <p>Бэкенд работает как systemd-сервис <code>tamagotchi</code> от <code>root</code> и слушает два порта одним процессом Python:</p>
+                            <ul>
+                                <li><code>https://0.0.0.0:8000/</code> — HTTPS;</li>
+                                <li><code>http://0.0.0.0:8111/</code> — plain HTTP (отключается <code>TAMA_HTTP_PORT=0</code>).</li>
+                            </ul>
+                            <pre>systemctl status tamagotchi
+systemctl restart tamagotchi
+journalctl -u tamagotchi -f
+curl -sk -u h4ck3r:root https://127.0.0.1:8000/api/health</pre>
+                            <p>Файлы: <code>/opt/tamagotchi/server.py</code>, <code>stego.py</code>, <code>web/index.html</code>, <code>tls/</code>; временные — <code>/tmp/tamagotchi-attacks</code> и <code>/tmp/tamagotchi-captures</code>.</p>
+                            <p>Смена пароля:</p>
+                            <pre>sed -i 's/^TAMA_PASSWORD=.*/TAMA_PASSWORD=новый_пароль/' /opt/tamagotchi/tls/web.env
+systemctl restart tamagotchi</pre>
+                            <p>Киоск: <code>lightdm</code> + сессия «H4CK3R Kiosk» + <code>/usr/local/bin/tama-kiosk-session</code> (Chromium с <code>--kiosk</code>, <code>--single-process</code>, 125%). Проверка: <code>systemctl is-active lightdm</code>.</p>
+                            <p>Обновление: скопируйте новые <code>server.py</code>/<code>web/index.html</code> в <code>/opt/tamagotchi</code> и выполните <code>systemctl restart tamagotchi</code>. Перед заменой делайте резервную копию.</p>
+                            <p>Информационный сайт: отдельный сервис <code>tamagotchi-site</code> на <code>http://IP:8080/</code>.</p>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-security">
+                        <summary>16. Безопасность и ответственность</summary>
+                        <div class="manual-body">
+                            <ul>
+                                <li>Используйте консоль и атаки только на своих устройствах/сетях или при письменном разрешении владельца.</li>
+                                <li>Порт <b>8111</b> передаёт Basic Auth и данные без шифрования — включайте его только в доверенной локальной сети; иначе задайте <code>TAMA_HTTP_PORT=0</code>.</li>
+                                <li>Сертификат самоподписанный: при работе через недоверенную сеть сверяйте отпечаток или используйте доверенный сертификат.</li>
+                                <li>Логин и пароль хранятся в <code>/opt/tamagotchi/tls/web.env</code> (режим 600). Смените пароль по умолчанию.</li>
+                                <li>Файлы, Terminal и атаки выполняются от <code>root</code>. Ограничения (whitelist, подтверждения, разрешённые каталоги) снижают риск, но не заменяют осторожность.</li>
+                                <li>Перед откатом OTG-режима отключите кабель от ПК.</li>
+                            </ul>
+                            <div class="manual-warn">Инструмент предназначен для легального тестирования на проникновение и обучения. Автор не несёт ответственности за противоправное использование.</div>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-trouble">
+                        <summary>17. Диагностика частых проблем</summary>
+                        <div class="manual-body">
+                            <table class="data-table">
+                                <tbody>
+                                    <tr><th>Симптом</th><th>Что проверить</th></tr>
+                                    <tr><td>401 / бесконечный запрос пароля</td><td>Логин <code>h4ck3r</code> / пароль <code>root</code>; содержимое <code>/opt/tamagotchi/tls/web.env</code>; <code>systemctl restart tamagotchi</code>.</td></tr>
+                                    <tr><td>502 / ошибка TLS на :8000</td><td>Откройте <code>http://IP:8111/</code>; проверьте <code>curl -sk https://127.0.0.1:8000/api/health</code>; причина часто в прокси/клиенте, а не в бэкенде.</td></tr>
+                                    <tr><td>Wi-Fi пусто / нет интерфейса</td><td>Вставлен ли USB-адаптер (в верхний/USB3 порт); <code>iw dev</code>; <code>dmesg | tail</code>.</td></tr>
+                                    <tr><td>Нет monitor mode / handshake</td><td>Адаптер должен поддерживать monitor mode; проверьте <code>iw list</code> и <code>airmon-ng</code>.</td></tr>
+                                    <tr><td>«Не найдены инструменты»</td><td>Установите пакет из предпросмотра: <code>apt-get install &lt;tool&gt;</code>; проверьте <code>which &lt;tool&gt;</code>.</td></tr>
+                                    <tr><td>BadUSB: нет UDC / не биндится</td><td><code>cat /proc/device-tree/usb@ff580000/dr_mode</code> = <code>peripheral</code>; <code>ls /sys/class/udc</code>; <code>lsmod | grep libcomposite</code>; после overlay нужна перезагрузка.</td></tr>
+                                    <tr><td>Нет <code>/dev/hidg0</code></td><td>Гаджет не привязан к UDC или не подключён хост; проверьте <code>cat /sys/kernel/config/usb_gadget/tamagotchi/UDC</code>.</td></tr>
+                                    <tr><td>Текст вверх ногами</td><td>Смените ориентацию ↺ на ↻ (или наоборот).</td></tr>
+                                    <tr><td>Слишком мелкий/крупный текст</td><td>Селект «Масштаб» в сайдбаре или <code>?zoom=125</code>.</td></tr>
+                                    <tr><td>Сервис не стартует</td><td><code>journalctl -u tamagotchi -n 100 --no-pager</code>; проверьте права на <code>tls/cert.pem</code> и <code>tls/key.pem</code>.</td></tr>
+                                    <tr><td>Зависание команды</td><td>Уменьшите таймаут атаки; смотрите вывод и <code>journalctl</code>.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+
+                    <details class="manual-sec" id="man-api">
+                        <summary>18. Справочник: URL, переменные, API</summary>
+                        <div class="manual-body">
+                            <h4>URL-параметры</h4>
+                            <ul>
+                                <li><code>?tab=wireless|network|usb|remote|stego|encodings|files|logs|system|terminal|settings</code></li>
+                                <li><code>?orientation=auto|landscape|portrait|portrait-ccw|portrait-cw</code></li>
+                                <li><code>?zoom=100|110|125|150</code></li>
+                            </ul>
+                            <h4>Переменные окружения</h4>
+                            <ul>
+                                <li><code>TAMA_HOST</code> — адрес привязки (по умолчанию <code>0.0.0.0</code>);</li>
+                                <li><code>TAMA_PORT</code> — HTTPS-порт (8000);</li>
+                                <li><code>TAMA_HTTP_PORT</code> — HTTP-порт (8111, <code>0</code> отключает);</li>
+                                <li><code>TAMA_TLS_CERT</code> / <code>TAMA_TLS_KEY</code> — сертификат и ключ;</li>
+                                <li><code>TAMA_USER</code> / <code>TAMA_PASSWORD</code> — Basic Auth;</li>
+                                <li><code>TAMA_REALM</code> — область авторизации;</li>
+                                <li><code>TAMA_TOKEN</code> — необязательный API-токен.</li>
+                            </ul>
+                            <h4>Основные эндпоинты</h4>
+                            <table class="data-table">
+                                <tbody>
+                                    <tr><th>Раздел</th><th>Эндпоинты</th></tr>
+                                    <tr><td>Wireless</td><td><code>/api/wireless/scan</code>, <code>/connect</code>, <code>/ping</code>, <code>/detailed_scan</code>, <code>/capture_handshake</code>, <code>/clients</code>, <code>/link</code></td></tr>
+                                    <tr><td>Network</td><td><code>/api/network/arp</code>, <code>/nmap</code>, <code>/capture</code>, <code>/honeypot/start|stop|status</code></td></tr>
+                                    <tr><td>USB</td><td><code>/api/usb/list</code>, <code>/api/usb/mount_status</code></td></tr>
+                                    <tr><td>Remote</td><td><code>/api/remote/status</code>, <code>/start_vnc</code>, <code>/ssh_exec</code>, <code>/probe</code>, <code>/vnc_view</code></td></tr>
+                                    <tr><td>Stego</td><td><code>/api/stego/embed</code>, <code>/api/stego/decode</code> (multipart)</td></tr>
+                                    <tr><td>Files</td><td><code>/api/files/list</code>, <code>/upload</code>, <code>/run</code>, <code>/delete</code>, <code>GET /api/files/download</code></td></tr>
+                                    <tr><td>Encodings</td><td><code>/api/encodings/convert</code></td></tr>
+                                    <tr><td>Logs</td><td><code>/api/logs/get</code>, <code>GET /api/logs/export</code></td></tr>
+                                    <tr><td>System</td><td><code>/api/system/metrics</code></td></tr>
+                                    <tr><td>Атаки</td><td><code>/api/attacks/list</code>, <code>/preview</code>, <code>/run</code></td></tr>
+                                    <tr><td>Служебные</td><td><code>GET /</code>, <code>GET /api/health</code></td></tr>
+                                </tbody>
+                            </table>
+                            <p class="hint">Ответы API: <code>{"ok": true, "output": "..."}</code> или <code>{"ok": false, "error": "..."}</code>. Все запросы требуют Basic Auth; при заданном токене — ещё и <code>X-Tamagotchi-Token</code>.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="settings-config" class="subpanel">
+                    <h3>System Info</h3>
+                    <button onclick="callApi('/api/settings/info', 'settings-out')">Refresh Info</button>
+                    <pre id="settings-out"></pre>
+
+                    <h3>API token</h3>
+                    <div class="row">
+                        <input type="password" id="token" placeholder="Токен (если включён TAMA_TOKEN)">
+                        <button onclick="saveToken()">Save token</button>
+                    </div>
+                    <p class="hint">Токен сохраняется только в этом браузере (localStorage).</p>
+
+                    <h3>Ориентация экрана</h3>
+                    <p class="hint">
+                        Переключатель находится в сайдбаре под темой. «Авто» следит за размером окна,
+                        «Горизонтально» и «Вертикально» принудительно включают компактную раскладку.
+                        Режимы с поворотом ↺/↻ дополнительно поворачивают весь интерфейс — они нужны,
+                        если панель 1024x600 физически установлена вертикально, а X11 отдаёт 1920x1080.
+                        Выбор сохраняется в localStorage; задать его по умолчанию можно через
+                        <code>?orientation=portrait-cw</code>.
+
+                        Масштаб задаётся селектом «Масштаб» в сайдбаре (100/110/125/150%) или
+                        параметром <code>?zoom=125</code>. В киоске Chromium дополнительно
+                        использует `--force-device-scale-factor=1.25`, поэтому интерфейс
+                        отображается крупнее без перерисовки в JS.
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer">H4CK3R T4M4G0TCH1 // Libre Computer Renegade // plain HTML + Python stdlib</div>
+        </main>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script>
+        const compactMQ = window.matchMedia('(max-width: 1024px), (max-height: 620px)');
+        const portraitMQ = window.matchMedia('(max-width: 640px), (orientation: portrait) and (max-width: 800px)');
+        let notificationLog = [];
+
+        function setTheme(t) {
+          document.body.classList.remove(
+            'theme-phosphor', 'theme-cyberpunk', 'theme-ice', 'theme-amber', 'theme-2077',
+            'theme-blueprint', 'theme-bioluminescence'
+          );
+          document.body.classList.add('theme-' + t);
+          localStorage.setItem('theme', t);
+        }
+
+        function applyOrientation() {
+          const mode = localStorage.getItem('tama_orientation') || 'auto';
+          const isPortrait = mode === 'portrait' || mode === 'portrait-ccw' || mode === 'portrait-cw';
+          document.body.classList.toggle(
+            'compact', mode === 'landscape' || isPortrait || compactMQ.matches || portraitMQ.matches
+          );
+          document.body.classList.toggle('portrait-layout', isPortrait || portraitMQ.matches);
+          document.body.classList.toggle('rotate-ccw', mode === 'portrait-ccw');
+          document.body.classList.toggle('rotate-cw', mode === 'portrait-cw');
+          const select = document.getElementById('orientation-select');
+          if (select) select.value = mode;
+        }
+
+        function setOrientation(mode) {
+          localStorage.setItem('tama_orientation', mode);
+          applyOrientation();
+        }
+
+        function setZoom(value) {
+          const percent = Number(value) || 100;
+          document.querySelector('.layout').style.zoom = String(percent / 100);
+          localStorage.setItem('tama_zoom', String(percent));
+          const select = document.getElementById('zoom-select');
+          if (select) select.value = String(percent);
+        }
+
+        const query = new URLSearchParams(location.search);
+        const urlOrientation = query.get('orientation');
+        const urlZoom = query.get('zoom');
+        if (urlOrientation) localStorage.setItem('tama_orientation', urlOrientation);
+        if (urlZoom) localStorage.setItem('tama_zoom', urlZoom);
+        setTheme(localStorage.getItem('theme') || 'phosphor');
+        applyOrientation();
+        setZoom(localStorage.getItem('tama_zoom') || '100');
+        compactMQ.addEventListener('change', applyOrientation);
+        portraitMQ.addEventListener('change', applyOrientation);
+
+        function apiHeaders(withJson) {
+            const headers = {};
+            if (withJson) headers['Content-Type'] = 'application/json';
+            const token = localStorage.getItem('tama_token') || '';
+            if (token) headers['X-Tamagotchi-Token'] = token;
+            return headers;
+        }
+
+        async function parseApiResponse(res) {
+            const text = await res.text();
+            if (!text.trim()) {
+                throw new Error('Пустой ответ сервера (HTTP ' + res.status + ')');
+            }
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error('Ответ не JSON (HTTP ' + res.status + '): ' + text.slice(0, 120));
+            }
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelector('.tab[onclick="showTab(\'' + id + '\')"]').classList.add('active');
+            document.getElementById(id).classList.add('active');
+            if (history.replaceState) {
+                history.replaceState(null, '', location.pathname + '?tab=' + encodeURIComponent(id));
+            }
+            if (id === 'system' && !document.querySelector('#system-cards .metric-card')) {
+                systemRefresh(true);
+            }
+        }
+
+        function showStego(mode) {
+            document.querySelectorAll('#stego .subtab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#stego .subpanel').forEach(p => p.classList.remove('active'));
+            document.querySelector('#stego .subtab[onclick="showStego(\'' + mode + '\')"]').classList.add('active');
+            document.getElementById('stego-' + mode).classList.add('active');
+        }
+
+        function showSettingsSub(mode) {
+            document.querySelectorAll('#settings .subtab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#settings .subpanel').forEach(p => p.classList.remove('active'));
+            document.querySelector('#settings .subtab[onclick="showSettingsSub(\'' + mode + '\')"]').classList.add('active');
+            document.getElementById('settings-' + mode).classList.add('active');
+        }
+
+        function openManual(id) {
+            const section = document.getElementById(id);
+            if (!section) return false;
+            section.open = true;
+            section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            return false;
+        }
+
+        function setManualOpen(open) {
+            document.querySelectorAll('#settings-manual .manual-sec').forEach(s => { s.open = !!open; });
+        }
+
+        function filterManual(value) {
+            const needle = String(value || '').trim().toLowerCase();
+            document.querySelectorAll('#settings-manual .manual-sec').forEach(section => {
+                const hit = !needle || section.textContent.toLowerCase().includes(needle);
+                section.style.display = hit ? '' : 'none';
+                if (needle && hit) section.open = true;
+            });
+        }
+
+        function notify(message, kind = 'info', quiet = false) {
+            if (quiet) return;
+            const text = String(message || '').trim();
+            if (!text) return;
+            const time = new Date();
+            notificationLog.unshift({ kind, text, ts: time.toISOString() });
+            notificationLog = notificationLog.slice(0, 30);
+            renderNotifications();
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (kind === 'error' ? ' error' : '');
+            const meta = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            toast.textContent = '[' + meta + '] ' + text;
+            document.getElementById('toast-stack').appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function renderNotifications() {
+            const count = document.getElementById('notify-count');
+            const list = document.getElementById('notify-list');
+            count.textContent = String(notificationLog.length);
+            count.classList.toggle('zero', notificationLog.length === 0);
+            if (!notificationLog.length) {
+                const empty = (localStorage.getItem('tama_lang') || 'ru') === 'en'
+                    ? 'No notifications' : 'Нет уведомлений';
+                list.innerHTML = '<div class="notify-empty">' + empty + '</div>';
+                return;
+            }
+            list.innerHTML = notificationLog.map(n => {
+                const meta = new Date(n.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const kind = n.kind === 'error' ? 'ERR' : 'OK';
+                return '<div class="notify-item">' +
+                    '<div>' + escapeHtml(n.text) + '</div>' +
+                    '<div class="notify-meta">' + escapeHtml(meta) + ' · ' + kind + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function toggleNotifyPanel() {
+            document.getElementById('notify-panel').classList.toggle('open');
+        }
+
+        function clearNotifications() {
+            notificationLog = [];
+            renderNotifications();
+        }
+
+        function apiLabel(endpoint) {
+            const map = {
+                '/api/wireless/scan': 'Сканирование Wi-Fi',
+                '/api/wireless/connect': 'Подключение Wi-Fi',
+                '/api/wireless/ping': 'Ping',
+                '/api/wireless/detailed_scan': 'Подробное сканирование',
+                '/api/wireless/capture_handshake': 'Захват handshake',
+                '/api/wireless/clients': 'Список клиентов',
+                '/api/wireless/link': 'Статус линка',
+                '/api/network/arp': 'ARP scan',
+                '/api/network/nmap': 'Nmap scan',
+                '/api/network/capture': 'Захват трафика',
+                '/api/network/honeypot/start': 'Honeypot запущен',
+                '/api/network/honeypot/stop': 'Honeypot остановлен',
+                '/api/network/honeypot/status': 'Статус honeypot',
+                '/api/usb/list': 'USB устройства',
+                '/api/usb/mount_status': 'USB mount status',
+                '/api/remote/status': 'Remote status',
+                '/api/remote/start_vnc': 'VNC start',
+                '/api/remote/ssh_exec': 'SSH command',
+                '/api/remote/probe': 'Проверка порта',
+                '/api/remote/vnc_view': 'VNC view',
+                '/api/files/list': 'Список файлов',
+                '/api/files/upload': 'Загрузка файла',
+                '/api/files/run': 'Запуск скрипта',
+                '/api/files/delete': 'Удаление файла',
+                '/api/encodings/convert': 'Конвертация',
+                '/api/logs/get': 'Логи',
+                '/api/settings/info': 'Информация о системе',
+                '/api/settings/exec': 'Команда терминала',
+                '/api/stego/embed': 'Stego embed',
+                '/api/stego/decode': 'Stego decode',
+                '/api/stego/analyze': 'Stego анализ',
+                '/api/attacks/preview': 'Предпросмотр атаки',
+                '/api/attacks/run': 'Запуск атаки',
+                '/api/attacks/list': 'Каталог атак'
+            };
+            return map[endpoint] || endpoint;
+        }
+
+        async function callApi(endpoint, outputId, body = {}, quiet = false) {
+            const out = document.getElementById(outputId);
+            if (!quiet && out) out.textContent = 'Выполняется...';
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: apiHeaders(true),
+                    body: JSON.stringify(body)
+                });
+                const data = await parseApiResponse(res);
+                if (out) out.textContent = data.output || data.error || JSON.stringify(data, null, 2);
+                if (!quiet) {
+                    if (data.ok === false) notify(apiLabel(endpoint) + ': ' + (data.error || 'ошибка'), 'error');
+                    else notify(apiLabel(endpoint) + ': выполнено', 'info');
+                }
+                return data;
+            } catch (e) {
+                if (out) out.textContent = 'Error: ' + e;
+                if (!quiet) notify(apiLabel(endpoint) + ': ' + e, 'error');
+                return {};
+            }
+        }
+
+        async function callUpload(endpoint, formData, outputId) {
+            const out = document.getElementById(outputId);
+            if (out) out.textContent = 'Выполняется...';
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: apiHeaders(false),
+                    body: formData
+                });
+                const data = await parseApiResponse(res);
+                if (out) out.textContent = data.output || data.error || JSON.stringify(data, null, 2);
+                if (data.ok === false) notify(apiLabel(endpoint) + ': ' + (data.error || 'ошибка'), 'error');
+                else notify(apiLabel(endpoint) + ': выполнено', 'info');
+                return data;
+            } catch (e) {
+                if (out) out.textContent = 'Error: ' + e;
+                notify(apiLabel(endpoint) + ': ' + e, 'error');
+                return {};
+            }
+        }
+
+        function value(id) { return document.getElementById(id).value; }
+
+        function connectWifi() {
+            callApi('/api/wireless/connect', 'connect-out', {
+                ssid: value('ssid'), password: value('wifi-pass'), interface: value('wifi-iface')
+            });
+        }
+
+        function wifiPing() {
+            callApi('/api/wireless/ping', 'ping-out', {
+                host: value('ping-host'), count: value('ping-count') || 4
+            });
+        }
+
+        async function captureHandshake() {
+            const data = await callApi('/api/wireless/capture_handshake', 'capture-out', {
+                interface: value('cap-iface') || 'wlan0',
+                channel: value('cap-channel') || 0,
+                bssid: value('cap-bssid'),
+                duration: value('cap-duration') || 30
+            });
+            const links = document.getElementById('capture-links');
+            const token = encodeURIComponent(localStorage.getItem('tama_token') || '');
+            links.innerHTML = (data.files || []).map(f =>
+                '<a href="/api/wireless/capture_file?file=' + encodeURIComponent(f) +
+                '&token=' + token + '">[ скачать ' + f + ' ]</a>'
+            ).join('<br>');
+        }
+
+        function wifiClients() {
+            callApi('/api/wireless/clients', 'clients-out', {
+                interface: value('clients-iface') || 'wlan0'
+            });
+        }
+
+        function refreshLink() {
+            callApi('/api/wireless/link', 'link-out', {
+                interface: value('link-iface') || 'wlan0'
+            }, true);
+        }
+
+        let linkTimer = null;
+        function toggleLinkAuto() {
+            if (document.getElementById('link-auto').checked) {
+                refreshLink();
+                linkTimer = setInterval(refreshLink, 2000);
+            } else if (linkTimer) {
+                clearInterval(linkTimer);
+                linkTimer = null;
+            }
+        }
+
+        function startVnc() {
+            callApi('/api/remote/start_vnc', 'vnc-out', {
+                password: value('vnc-pass'), display: value('vnc-display'), port: value('vnc-port')
+            });
+        }
+
+        function remoteSsh() {
+            callApi('/api/remote/ssh_exec', 'remote-ssh-out', {
+                host: value('ssh-host'), port: value('ssh-port'), user: value('ssh-user'),
+                password: value('ssh-pass'), command: value('ssh-command')
+            });
+        }
+
+        function remoteProbe(kind) {
+            if (kind === 'vnc') {
+                callApi('/api/remote/probe', 'remote-vnc-out', {
+                    host: value('vnc-host'), port: value('vnc-port-out') || 5900, timeout: 3
+                });
+            } else {
+                callApi('/api/remote/probe', 'remote-probe-out', {
+                    host: value('probe-host'), port: value('probe-port') || 22, timeout: 3
+                });
+            }
+        }
+
+        function remoteVnc() {
+            callApi('/api/remote/vnc_view', 'remote-vnc-out', {
+                host: value('vnc-host'), port: value('vnc-port-out') || 5900
+            });
+        }
+
+        // Network Recon
+        function runNmap() {
+            callApi('/api/network/nmap', 'net-nmap-out', {
+                target: value('nmap-target'), mode: value('nmap-mode')
+            });
+        }
+
+        async function captureTraffic() {
+            const data = await callApi('/api/network/capture', 'net-capture-out', {
+                interface: value('cap-interface') || 'any',
+                duration: value('cap-seconds') || 10,
+                packets: value('cap-packets') || 200,
+                tool: value('cap-tool')
+            });
+            const links = document.getElementById('net-capture-links');
+            const token = encodeURIComponent(localStorage.getItem('tama_token') || '');
+            links.innerHTML = (data.files || []).map(f =>
+                '<a href="/api/wireless/capture_file?file=' + encodeURIComponent(f) +
+                '&token=' + token + '">[ скачать ' + f + ' ]</a>'
+            ).join('<br>');
+        }
+
+        function honeypotPorts() { return value('hp-ports') || '23,21,80,554'; }
+        function honeypotStart() {
+            callApi('/api/network/honeypot/start', 'honeypot-out', {ports: honeypotPorts()});
+        }
+        function honeypotStop() {
+            callApi('/api/network/honeypot/stop', 'honeypot-out', {ports: honeypotPorts()});
+        }
+        function honeypotStatus(quiet) {
+            callApi('/api/network/honeypot/status', 'honeypot-out', {}, !!quiet);
+        }
+        let honeypotTimer = null;
+        function toggleHoneypotAuto() {
+            if (document.getElementById('hp-auto').checked) {
+                honeypotStatus(true);
+                honeypotTimer = setInterval(() => honeypotStatus(true), 3000);
+            } else if (honeypotTimer) {
+                clearInterval(honeypotTimer);
+                honeypotTimer = null;
+            }
+        }
+
+        // Files
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
+        // Attack playbooks: catalog comes from the backend, execution is whitelisted.
+        let ATTACKS = [];
+
+        function attackCard(a) {
+            const variants = (a.variants || []).map(v =>
+                '<option value="' + escapeHtml(v) + '"' +
+                (v === a.default_variant ? ' selected' : '') + '>' +
+                escapeHtml(v) + '</option>'
+            ).join('');
+            const fields = (a.param_list || []).map(p => {
+                const meta = a.params[p] || {};
+                return '<label for="atk-' + escapeHtml(a.id) + '-' + escapeHtml(p) + '">' +
+                    escapeHtml(meta.label || p) + '</label>' +
+                    '<input id="atk-' + escapeHtml(a.id) + '-' + escapeHtml(p) + '"' +
+                    ' value="' + escapeHtml(meta.default || '') + '"' +
+                    ' placeholder="' + escapeHtml(meta.placeholder || '') + '">';
+            }).join('');
+            return '<div class="attack-card">' +
+                '<h4>' + escapeHtml(a.title) + '</h4>' +
+                '<div class="hint attack-desc">' + escapeHtml(a.description) + '</div>' +
+                '<label>Инструмент</label>' +
+                '<select id="atk-var-' + escapeHtml(a.id) + '"' +
+                ' onchange="attackPreview(\'' + escapeHtml(a.id) + '\')">' +
+                variants + '</select>' +
+                fields +
+                '<label>Таймаут, сек</label>' +
+                '<input id="atk-timeout-' + escapeHtml(a.id) + '" value="30">' +
+                '<div class="attack-actions">' +
+                '<button onclick="attackPreview(\'' + escapeHtml(a.id) + '\')">Команда</button>' +
+                '<button onclick="attackRun(\'' + escapeHtml(a.id) + '\')">Запустить</button>' +
+                '</div>' +
+                '<div class="hint attack-cmd" id="atk-cmd-' + escapeHtml(a.id) + '">Команда не построена</div>' +
+                '<pre id="atk-out-' + escapeHtml(a.id) + '">Нажмите «Команда» для проверки параметров.</pre>' +
+                '</div>';
+        }
+
+        function renderAttacks(category) {
+            const mount = document.getElementById('attacks-' + category);
+            if (!mount) return;
+            mount.innerHTML = ATTACKS
+                .filter(a => a.category === category)
+                .map(attackCard)
+                .join('');
+        }
+
+        function attackPayload(id, dryRun) {
+            const a = ATTACKS.find(x => x.id === id) || {};
+            const params = {};
+            (a.param_list || []).forEach(p => {
+                const el = document.getElementById('atk-' + id + '-' + p);
+                if (el) params[p] = el.value.trim();
+            });
+            const variant = document.getElementById('atk-var-' + id);
+            const timeout = document.getElementById('atk-timeout-' + id);
+            return {
+                attack: id,
+                variant: variant ? variant.value : (a.default_variant || ''),
+                params: params,
+                timeout: timeout ? timeout.value : 30,
+                dry_run: !!dryRun
+            };
+        }
+
+        async function attackPreview(id) {
+            const data = await callApi('/api/attacks/preview', 'atk-out-' + id, attackPayload(id, true));
+            const cmd = document.getElementById('atk-cmd-' + id);
+            if (cmd) cmd.textContent = data.command || 'Команда не построена';
+        }
+
+        function attackRun(id) {
+            const title = (ATTACKS.find(x => x.id === id) || {}).title || id;
+            if (!confirm('Запустить атаку: ' + title + '?')) return;
+            callApi('/api/attacks/run', 'atk-out-' + id, attackPayload(id, false));
+        }
+
+        async function loadAttacks() {
+            const data = await callApi('/api/attacks/list', 'attacks-catalog-out', {}, true);
+            ATTACKS = data.attacks || [];
+            ['wireless', 'network', 'usb', 'remote'].forEach(renderAttacks);
+        }
+
+        async function filesList() {
+            const data = await callApi('/api/files/list', 'files-out', {path: value('files-path') || '~'});
+            const container = document.getElementById('files-entries');
+            if (!data.entries) { container.innerHTML = ''; return; }
+            const token = encodeURIComponent(localStorage.getItem('tama_token') || '');
+            let html = '';
+            for (const entry of data.entries) {
+                const path = encodeURIComponent(entry.path);
+                const name = escapeHtml(entry.name);
+                if (entry.type === 'dir') {
+                    html += '<div>[DIR] <a href="javascript:void(0)" onclick="document.getElementById(\'files-path\').value=' +
+                        escapeHtml(JSON.stringify(entry.path)) + ';filesList()">' + name + '/</a></div>';
+                } else {
+                    html += '<div>[FILE] ' + name + ' — ' +
+                        '<a href="/api/files/download?path=' + path + '&token=' + token + '">download</a>';
+                    if (entry.name.toLowerCase().endsWith('.sh')) {
+                        html += ' | <a href="javascript:void(0)" onclick="document.getElementById(\'sh-path\').value=' +
+                            escapeHtml(JSON.stringify(entry.path)) + '">run</a>';
+                    }
+                    html += ' | <a href="javascript:void(0)" onclick="document.getElementById(\'delete-path\').value=' +
+                        escapeHtml(JSON.stringify(entry.path)) + '">delete</a></div>';
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function filesPathUp() {
+            const current = value('files-path') || '~';
+            const parts = current.split('/').filter(Boolean);
+            parts.pop();
+            document.getElementById('files-path').value = '/' + parts.join('/');
+            filesList();
+        }
+
+        function filesUpload() {
+            const file = document.getElementById('upload-file').files[0];
+            if (!file) {
+                document.getElementById('upload-out').textContent = 'Сначала выберите файл.';
+                return;
+            }
+            const form = new FormData();
+            form.append('path', value('upload-path') || '~');
+            form.append('overwrite', document.getElementById('upload-overwrite').checked ? 'true' : 'false');
+            form.append('file', file);
+            callUpload('/api/files/upload', form, 'upload-out');
+        }
+
+        function filesRunSh() {
+            if (!document.getElementById('sh-confirm').checked) {
+                document.getElementById('sh-out').textContent = 'Подтвердите запуск флажком.';
+                return;
+            }
+            if (!confirm('Запустить ' + value('sh-path') + ' на одноплатнике?')) return;
+            callApi('/api/files/run', 'sh-out', {
+                path: value('sh-path'), confirm: true, timeout: value('sh-timeout') || 120
+            });
+        }
+
+        function filesDelete() {
+            if (!document.getElementById('delete-confirm').checked) {
+                document.getElementById('delete-out').textContent = 'Подтвердите удаление флажком.';
+                return;
+            }
+            if (!confirm('Удалить ' + value('delete-path') + '?')) return;
+            callApi('/api/files/delete', 'delete-out', {path: value('delete-path'), confirm: true});
+        }
+
+        // Encodings
+        async function encodingConvert() {
+            const data = await callApi('/api/encodings/convert', 'enc-out', {
+                algorithm: value('enc-algorithm'),
+                mode: value('enc-mode'),
+                text: value('enc-text'),
+                key: value('enc-key'),
+                iv: value('enc-iv'),
+                variant: value('enc-variant')
+            });
+            document.getElementById('enc-result').value = data.result || '';
+        }
+
+        // Logs & Audit
+        function logsApi(kind) { callApi('/api/logs/get', 'logs-out', {kind: kind}); }
+        function logsExport() {
+            const kind = value('logs-export-kind');
+            const token = encodeURIComponent(localStorage.getItem('tama_token') || '');
+            window.location.href = '/api/logs/export?kind=' + encodeURIComponent(kind) + '&token=' + token;
+        }
+
+        // System dashboard
+        let systemTimer = null;
+
+        function fmtBytes(bytes) {
+            if (bytes === null || bytes === undefined) return 'н/д';
+            let value = Number(bytes);
+            let index = 0;
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            while (value >= 1024 && index < units.length - 1) {
+                value /= 1024;
+                index++;
+            }
+            return value.toFixed(index === 0 ? 0 : 1) + ' ' + units[index];
+        }
+
+        function pct(value) {
+            return (value === null || value === undefined) ? 'н/д' : String(value) + '%';
+        }
+
+        function metricCard(label, cardValue, sub, percent) {
+            const width = (percent === null || percent === undefined)
+                ? 0 : Math.max(0, Math.min(100, Number(percent)));
+            return '<div class="metric-card">' +
+                '<div class="metric-label">' + escapeHtml(label) + '</div>' +
+                '<div class="metric-value">' + escapeHtml(cardValue) + '</div>' +
+                '<div class="metric-sub">' + escapeHtml(sub || '') + '</div>' +
+                '<div class="meter"><i style="width:' + width + '%"></i></div>' +
+                '</div>';
+        }
+
+        function fillTable(id, headers, rows) {
+            const table = document.getElementById(id);
+            if (!table) return;
+            if (!rows.length) {
+                table.innerHTML = '<tbody><tr><td class="hint">нет данных</td></tr></tbody>';
+                return;
+            }
+            const head = '<thead><tr>' +
+                headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') +
+                '</tr></thead>';
+            const body = '<tbody>' + rows.map(row =>
+                '<tr>' + row.map(cell => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>'
+            ).join('') + '</tbody>';
+            table.innerHTML = head + body;
+        }
+
+        async function fetchSystemMetrics() {
+            let lastError = null;
+            const variants = [
+                {method: 'GET', headers: apiHeaders(false)},
+                {method: 'POST', headers: apiHeaders(true), body: '{}'}
+            ];
+            for (const options of variants) {
+                try {
+                    const res = await fetch('/api/system/metrics', options);
+                    const data = await parseApiResponse(res);
+                    if (data.ok && data.system) return data;
+                    lastError = new Error(data.error || 'Ошибка API');
+                } catch (e) {
+                    lastError = e;
+                }
+            }
+            throw lastError || new Error('Не удалось получить метрики');
+        }
+
+        async function systemRefresh(quiet) {
+            const out = document.getElementById('system-out');
+            if (!quiet) out.textContent = 'Выполняется...';
+            try {
+                const data = await fetchSystemMetrics();
+                if (!data.ok) throw new Error(data.error || 'Ошибка API');
+                const s = data.system;
+
+                const zones = (s.thermal_zones || [])
+                    .map(z => z.name + ': ' + z.celsius + '°C').join(', ');
+                const cards = [
+                    metricCard('Хост', s.hostname, s.os, null),
+                    metricCard('Uptime', s.uptime.text, 'ядер CPU: ' + s.cpu.cores, null),
+                    metricCard('CPU', pct(s.cpu.usage),
+                        'load: ' + [s.cpu.load['1'], s.cpu.load['5'], s.cpu.load['15']].join(' / '),
+                        s.cpu.usage),
+                    metricCard('Память', s.memory.used_mb + ' / ' + s.memory.total_mb + ' MB',
+                        pct(s.memory.percent) + ' занято', s.memory.percent),
+                    metricCard('Swap', s.swap.used_mb + ' / ' + s.swap.total_mb + ' MB',
+                        pct(s.swap.percent) + ' занято', s.swap.percent),
+                    metricCard('Температура', s.temperature, zones || 'thermal zones н/д', null),
+                    metricCard('Диск /', s.root_disk
+                        ? s.root_disk.used_gb + ' / ' + s.root_disk.total_gb + ' GB' : 'н/д',
+                        pct(s.root_disk && s.root_disk.percent),
+                        s.root_disk && s.root_disk.percent),
+                    metricCard('Сервисы', s.services_running === null ? 'н/д' : s.services_running,
+                        'пользователей онлайн: ' + s.users_online, null),
+                    metricCard('IP', (s.network.addresses || [])[0] || 'н/д',
+                        (s.network.addresses || []).join(' ') || 'адресов нет', null)
+                ];
+                document.getElementById('system-cards').innerHTML = cards.join('');
+                document.getElementById('system-updated').textContent = 'обновлено ' + s.time;
+
+                fillTable('system-disks',
+                    ['Точка монтирования', 'Всего', 'Использовано', 'Свободно', 'Занято'],
+                    (s.disks || []).map(d => [
+                        d.mount, d.total_gb + ' GB', d.used_gb + ' GB',
+                        d.free_gb + ' GB', pct(d.percent)
+                    ]));
+
+                fillTable('system-network',
+                    ['Интерфейс', 'Состояние', 'MAC', 'IP', 'RX', 'TX'],
+                    (s.network.interfaces || []).map(i => [
+                        i.name, i.state, i.mac || '—',
+                        (i.addresses || []).join(' ') || '—',
+                        fmtBytes(i.rx_bytes), fmtBytes(i.tx_bytes)
+                    ]));
+
+                fillTable('system-processes',
+                    ['PID', 'Процесс', 'CPU%', 'MEM%', 'STAT'],
+                    (s.processes || []).map(p => [
+                        p.pid, p.command, p.cpu, p.memory, p.state
+                    ]));
+
+                out.textContent = data.output;
+                return data;
+            } catch (e) {
+                out.textContent = 'Error: ' + e
+                    + '\nПроверьте адрес https://' + location.host
+                    + ' и логин/пароль, введённые при открытии страницы.';
+                return {};
+            }
+        }
+
+        function toggleSystemAuto() {
+            const enabled = document.getElementById('system-auto').checked;
+            if (systemTimer) {
+                clearInterval(systemTimer);
+                systemTimer = null;
+            }
+            if (enabled) {
+                systemRefresh(true);
+                systemTimer = setInterval(() => systemRefresh(true), 5000);
+            }
+        }
+
+        function stegoModeChanged() {
+            const mode = value('stego-mode');
+            document.getElementById('stego-ext-options').style.display =
+                mode === 'extended' ? '' : 'none';
+            document.getElementById('stego-compat-note').style.display =
+                mode === 'compat' ? '' : 'none';
+            updateBinary();
+        }
+
+        function stegoPayloadChanged() {
+            const kind = value('stego-payload-kind');
+            document.getElementById('stego-text-wrap').style.display =
+                kind === 'text' ? '' : 'none';
+            document.getElementById('stego-file-wrap').style.display =
+                kind === 'file' ? '' : 'none';
+        }
+
+        function updateBinary() {
+            const mode = value('stego-mode');
+            const text = mode === 'compat'
+                ? value('stego-compat-message')
+                : value('stego-message');
+            let bits = '';
+            for (let i = 0; i < text.length; i++) {
+                let binaryChar = text.charCodeAt(i).toString(2);
+                while (binaryChar.length < 8) binaryChar = '0' + binaryChar;
+                bits += binaryChar;
+            }
+            document.getElementById('binary-out').value =
+                bits.length > 4096 ? bits.slice(0, 4096) + ' …' : bits;
+        }
+
+        async function analyzePng(fileId, outputId) {
+            const file = document.getElementById(fileId).files[0];
+            if (!file) {
+                document.getElementById(outputId).textContent = 'Сначала выберите PNG-изображение.';
+                return;
+            }
+            const form = new FormData();
+            form.append('image', file);
+            await callUpload('/api/stego/analyze', form, outputId);
+        }
+
+        function analyzeCover() {
+            return analyzePng('cover-file', 'stego-capacity');
+        }
+
+        function analyzeStegoFile() {
+            return analyzePng('analyze-file', 'stego-analyze-out');
+        }
+
+        async function encodeStego() {
+            const file = document.getElementById('cover-file').files[0];
+            const mode = value('stego-mode');
+            if (!file) {
+                document.getElementById('stego-out').textContent = 'Сначала выберите PNG-изображение.';
+                return;
+            }
+            const form = new FormData();
+            form.append('cover', file);
+            form.append('mode', mode);
+
+            if (mode === 'compat') {
+                const message = value('stego-compat-message');
+                if (!message) {
+                    document.getElementById('stego-out').textContent = 'Введите текст для compat-формата.';
+                    return;
+                }
+                form.append('message', message);
+            } else {
+                const kind = value('stego-payload-kind');
+                form.append('payload_kind', kind);
+                form.append('password', value('stego-password'));
+                form.append('bpc', value('stego-bpc'));
+                form.append('compress', document.getElementById('stego-compress').checked ? '1' : '0');
+                if (kind === 'file') {
+                    const secret = document.getElementById('stego-secret-file').files[0];
+                    if (!secret) {
+                        document.getElementById('stego-out').textContent = 'Выберите файл для сокрытия.';
+                        return;
+                    }
+                    form.append('secret_file', secret);
+                    const name = value('stego-filename').trim();
+                    if (name) form.append('filename', name);
+                } else {
+                    form.append('message', value('stego-message'));
+                }
+            }
+
+            const data = await callUpload('/api/stego/embed', form, 'stego-out');
+            if (data.ok && data.image) {
+                document.getElementById('stego-img').src = data.image;
+                const link = document.getElementById('stego-download');
+                link.href = data.image;
+                link.download = data.filename || 'tamagotchi-hidden.png';
+                document.getElementById('stego-result').style.display = 'block';
+            }
+        }
+
+        async function decodeStego() {
+            const file = document.getElementById('decode-file').files[0];
+            if (!file) {
+                document.getElementById('stego-decode-out').textContent = 'Сначала выберите PNG-изображение.';
+                return;
+            }
+            const form = new FormData();
+            form.append('image', file);
+            form.append('mode', value('stego-decode-mode'));
+            form.append('password', value('stego-decode-password'));
+            const data = await callUpload('/api/stego/decode', form, 'stego-decode-out');
+            document.getElementById('decoded-message').value = data.text || '';
+            document.getElementById('decoded-binary').value = data.binary || '';
+            document.getElementById('decoded-hex').value = data.hex_preview || '';
+
+            const box = document.getElementById('stego-file-result');
+            if (data.ok && data.file) {
+                const link = document.getElementById('stego-file-download');
+                link.href = 'data:' + data.file.mime + ';base64,' + data.file.base64;
+                link.download = data.file.name || 'secret.bin';
+                link.textContent = '[ скачать ' + (data.file.name || 'файл') + ' ]';
+                document.getElementById('stego-file-meta').textContent =
+                    ' — ' + (data.size || 0) + ' байт, ' + data.file.mime;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        function runConsole() {
+            callApi('/api/settings/exec', 'console-out', {command: value('console-cmd')});
+        }
+
+        function saveToken() {
+            localStorage.setItem('tama_token', value('token'));
+            callApi('/api/settings/info', 'settings-out');
+        }
+
+        function updateTrayNetwork(online, text) {
+            const net = document.getElementById('tray-network');
+            const label = document.getElementById('tray-network-text');
+            net.classList.toggle('offline', !online);
+            label.textContent = text;
+            net.title = (online ? 'Сеть: ' : 'Нет сети: ') + text;
+        }
+
+        function tickClock() {
+            const now = new Date();
+            document.getElementById('tray-clock').textContent =
+                now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('tray-clock').title = now.toLocaleDateString();
+        }
+
+        function applyLanguage(lang) {
+            const normalized = lang === 'en' ? 'en' : 'ru';
+            localStorage.setItem('tama_lang', normalized);
+            document.documentElement.lang = normalized;
+            const btn = document.getElementById('tray-language');
+            btn.textContent = normalized.toUpperCase();
+            btn.title = normalized === 'en' ? 'Language: EN (click to switch)' : 'Язык: RU (нажмите для смены)';
+            document.getElementById('notify-title').textContent = normalized === 'en' ? 'Notifications' : 'Уведомления';
+            document.getElementById('notify-clear').textContent = normalized === 'en' ? 'Clear' : 'Очистить';
+            renderNotifications();
+        }
+
+        function toggleLanguage() {
+            applyLanguage((localStorage.getItem('tama_lang') || 'ru') === 'ru' ? 'en' : 'ru');
+        }
+
+        async function refreshStatus() {
+            const line = document.getElementById('status-line');
+            try {
+                const res = await fetch('/api/health', {headers: apiHeaders(false)});
+                const data = await parseApiResponse(res);
+                const ip = (data.ip || '').trim().split(/\s+/)[0] || 'no-ip';
+                line.textContent = '● ONLINE  //  ' + data.hostname + '  //  ' + ip;
+                updateTrayNetwork(true, ip);
+            } catch (e) {
+                line.textContent = '● OFFLINE: ' + e;
+                updateTrayNetwork(false, 'offline');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('token').value = localStorage.getItem('tama_token') || '';
+            document.getElementById('theme-select').value = localStorage.getItem('theme') || 'phosphor';
+            const requestedTab = new URLSearchParams(location.search).get('tab');
+            const knownTab = requestedTab && document.getElementById(requestedTab)
+                && document.getElementById(requestedTab).classList.contains('panel');
+            if (knownTab) {
+                showTab(requestedTab);
+            } else if (history.replaceState) {
+                history.replaceState(null, '', location.pathname + '?tab=wireless');
+            }
+            applyLanguage(localStorage.getItem('tama_lang') || 'ru');
+            stegoModeChanged();
+            stegoPayloadChanged();
+            tickClock();
+            setInterval(tickClock, 1000);
+            refreshStatus();
+            setInterval(refreshStatus, 30000);
+            loadAttacks();
+        });
+    </script>
+</body>
+</html>

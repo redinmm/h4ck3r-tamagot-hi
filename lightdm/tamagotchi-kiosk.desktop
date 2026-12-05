@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=H4CK3R T4M4G0TCH1 Kiosk
+Comment=Open the tamagotchi console in fullscreen Chromium
+Exec=/usr/local/bin/tama-kiosk-session
+TryExec=/usr/local/bin/tama-kiosk-session
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=XFCE;

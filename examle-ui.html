@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacker Tamagotchi</title>
+    <style>
+        body { font-family: monospace; background: #1e1e1e; color: #0f0; padding: 20px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { cursor: pointer; padding: 10px; border: 1px solid #0f0; }
+        .tab.active { background: #0f0; color: #000; }
+        .panel { display: none; border: 1px solid #0f0; padding: 15px; }
+        .panel.active { display: block; }
+        button { background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px 10px; cursor: pointer; }
+        button:hover { background: #0f0; color: #000; }
+        pre { background: #000; padding: 10px; overflow: auto; max-height: 300px; border: 1px solid #333; }
+        input { background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>H4CK3R T4M4G0TCH1</h1>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('wireless')">Wireless</div>
+        <div class="tab" onclick="showTab('usb')">USB</div>
+        <div class="tab" onclick="showTab('remote')">Remote Access</div>
+        <div class="tab" onclick="showTab('stego')">Steganography</div>
+        <div class="tab" onclick="showTab('settings')">Настройки</div>
+    </div>
+
+    <!-- Wireless -->
+    <div id="wireless" class="panel active">
+        <h3>Wi-Fi Scan</h3>
+        <button onclick="callApi('/api/wireless/scan', 'wireless-out')">Scan Networks</button>
+        <pre id="wireless-out">Нажмите кнопку для сканирования...</pre>
+        
+        <h3>Connect to Wi-Fi</h3>
+        <input type="text" id="ssid" placeholder="SSID">
+        <input type="password" id="wifi-pass" placeholder="Password">
+        <button onclick="connectWifi()">Connect</button>
+        <pre id="connect-out"></pre>
+    </div>
+
+    <!-- USB -->
+    <div id="usb" class="panel">
+        <h3>USB Devices</h3>
+        <button onclick="callApi('/api/usb/list', 'usb-out')">List USB Devices</button>
+        <pre id="usb-out"></pre>
+        <h3>Mounted Storage</h3>
+        <button onclick="callApi('/api/usb/mount_status', 'usb-mount-out')">Check Mounts</button>
+        <pre id="usb-mount-out"></pre>
+    </div>
+
+    <!-- Remote Access -->
+    <div id="remote" class="panel">
+        <h3>Remote Services</h3>
+        <button onclick="callApi('/api/remote/status', 'remote-out')">Check Status (SSH/VNC)</button>
+        <pre id="remote-out"></pre>
+        <h3>Start VNC</h3>
+        <button onclick="callApi('/api/remote/start_vnc', 'vnc-out')">Start x11vnc</button>
+        <pre id="vnc-out"></pre>
+    </div>
+
+    <!-- Steganography -->
+    <div id="stego" class="panel">
+        <h3>Hide Data in Image (steghide)</h3>
+        <p>Убедитесь, что steghide установлен: <code>sudo apt install steghide</code></p>
+        <input type="text" id="cover-path" placeholder="Path to cover image (jpg)">
+        <input type="text" id="secret-path" placeholder="Path to secret file">
+        <input type="text" id="stego-pass" placeholder="Passphrase">
+        <button onclick="embedStego()">Embed</button>
+        <pre id="stego-out"></pre>
+    </div>
+
+    <!-- Настройки -->
+    <div id="settings" class="panel">
+        <h3>System Info</h3>
+        <button onclick="callApi('/api/settings/info', 'settings-out')">Refresh Info</button>
+        <pre id="settings-out"></pre>
+    </div>
+
+    <script>
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelector(`.tab[onclick="showTab('${id}')"]`).classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        async function callApi(endpoint, outputId, body = {}) {
+            const out = document.getElementById(outputId);
+            out.textContent = "Выполняется...";
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                out.textContent = data.output || data.error || JSON.stringify(data, null, 2);
+            } catch (e) {
+                out.textContent = "Error: " + e;
+            }
+        }
+
+        function connectWifi() {
+            const ssid = document.getElementById('ssid').value;
+            const pass = document.getElementById('wifi-pass').value;
+            callApi('/api/wireless/connect', 'connect-out', {ssid, password: pass});
+        }
+
+        function embedStego() {
+            const cover = document.getElementById('cover-path').value;
+            const secret = document.getElementById('secret-path').value;
+            const pass = document.getElementById('stego-pass').value;
+            callApi('/api/stego/embed', 'stego-out', {cover_path: cover, secret_path: secret, passphrase: pass});
+        }
+    </script>
+</body>
+</html>

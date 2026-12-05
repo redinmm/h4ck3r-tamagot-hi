@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=H4CK3R Greeter
+Comment=Cyberpunk 2077 style LightDM greeter
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=H4CK3R-Greeter
+IconTheme=Adwaita
+MetacityTheme=H4CK3R-Greeter

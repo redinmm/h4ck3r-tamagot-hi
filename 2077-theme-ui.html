@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clawdbyte — Cyberpunk 2077</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== CP2077 PALETTE =====
+     Жёлтый:      #fcee0a  (фирменный)
+     Чёрный:      #000000
+     Тёмный фон:  #0d0d0d / #111111
+     Голубой:     #00f0ff  (циан)
+     Красный:     #ff003c  (опасность)
+     Бирюзовый:   #00e5a0  (успех)
+     Серый:       #888888 / #333333
+  */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0d0d;
+    color: #e0e0e0;
+    font-family: 'Rajdhani', 'Chakra Petch', sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+  /* Диагональные жёлтые полосы на фоне */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      repeating-linear-gradient(135deg,
+        transparent 0 60px,
+        rgba(252,238,10,0.02) 60px 62px);
+  }
+  .container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* ===== ЗАГОЛОВОК С GLITCH ===== */
+  h1 {
+    color: #fcee0a;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    position: relative;
+    display: inline-block;
+    padding: 6px 16px;
+    background: #000;
+    border-left: 4px solid #fcee0a;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  }
+  h1::after {
+    content: "H4CK3R T4M4G0TCH1";
+    position: absolute; left: 16px; top: 6px;
+    color: #00f0ff; z-index: -1;
+    animation: glitch 4s infinite;
+    opacity: 0.4;
+  }
+  @keyframes glitch {
+    0%, 92%, 100% { transform: translate(0); }
+    93% { transform: translate(-2px, 1px); }
+    95% { transform: translate(2px, -1px); }
+    97% { transform: translate(-1px, 0); }
+  }
+
+  h3 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #fcee0a;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h3::before {
+    content: "▮";
+    color: #fcee0a;
+    animation: blink 1.2s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ===== ВКЛАДКИ ===== */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 2px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #fcee0a;
+  }
+  .tab {
+    padding: 10px 18px;
+    cursor: pointer;
+    background: #111;
+    color: #888;
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    user-select: none;
+    transition: all 0.1s;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    border: none;
+  }
+  .tab:hover { color: #fcee0a; background: #1a1a1a; }
+  .tab.active {
+    background: #fcee0a;
+    color: #000;
+    font-weight: 700;
+  }
+
+  /* ===== ПАНЕЛИ ===== */
+  .panel {
+    background: #111111;
+    border: 1px solid #333;
+    border-left: 3px solid #fcee0a;
+    padding: 20px;
+    display: none;
+    margin-bottom: 14px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 12px; height: 12px;
+    background: #fcee0a;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+  }
+  .panel.active { display: block; }
+
+  /* ===== КНОПКИ ===== */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  button {
+    background: #000;
+    color: #fcee0a;
+    border: 2px solid #fcee0a;
+    padding: 8px 18px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.1s;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+  }
+  button:hover {
+    background: #fcee0a;
+    color: #000;
+    box-shadow: 0 0 20px rgba(252,238,10,0.5);
+  }
+  button:active { transform: translateY(1px); }
+  button.warn {
+    color: #ff003c;
+    border-color: #ff003c;
+  }
+  button.warn:hover {
+    background: #ff003c;
+    color: #000;
+    box-shadow: 0 0 20px rgba(255,0,60,0.5);
+  }
+  button.primary {
+    background: #fcee0a;
+    color: #000;
+  }
+  button.primary:hover {
+    background: #000;
+    color: #fcee0a;
+  }
+
+  /* ===== ПОЛЯ ВВОДА ===== */
+  .input-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  input {
+    background: #0a0a0a;
+    color: #00f0ff;
+    border: 1px solid #333;
+    border-bottom: 2px solid #fcee0a;
+    padding: 8px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    min-width: 180px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  input:focus {
+    outline: none;
+    border-bottom-color: #00f0ff;
+    box-shadow: 0 2px 0 #00f0ff;
+  }
+  input::placeholder { color: #555; }
+
+  /* ===== ВЫВОД ===== */
+  pre {
+    background: #000;
+    border: 1px solid #333;
+    border-left: 3px solid #00f0ff;
+    color: #00e5a0;
+    padding: 14px;
+    margin: 10px 0;
+    overflow: auto;
+    max-height: 200px;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  /* ===== СЕТКА СТАТУСА ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .grid > div {
+    border: 1px solid #333;
+    background: #0a0a0a;
+    padding: 12px;
+    font-size: 13px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
+  .grid > div strong {
+    color: #fcee0a;
+    font-family: 'Chakra Petch', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* ===== ПИТОМЕЦ ===== */
+  .pet-box {
+    background: #111;
+    border: 2px solid #fcee0a;
+    padding: 16px;
+    margin-top: 16px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .pet-box::before {
+    content: "// CLAWDBYTE.EXE";
+    position: absolute;
+    top: -10px; left: 16px;
+    background: #0d0d0d;
+    color: #fcee0a;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 0 8px;
+  }
+  .pet-art {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: pre;
+    text-align: center;
+    min-width: 100px;
+    color: #fcee0a;
+    text-shadow: 0 0 8px rgba(252,238,10,0.4);
+  }
+  .pet-stats { flex: 1; font-size: 13px; }
+  .pet-stats > div { margin: 4px 0; display: flex; align-items: center; }
+  .pet-stats .label {
+    color: #888;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+    min-width: 90px;
+  }
+  .bar {
+    flex: 1;
+    height: 10px;
+    background: #000;
+    border: 1px solid #333;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      #fcee0a 0 8px,
+      transparent 8px 10px
+    );
+    box-shadow: 0 0 8px rgba(252,238,10,0.6);
+  }
+  .bar.cyan > span {
+    background: repeating-linear-gradient(90deg, #00f0ff 0 8px, transparent 8px 10px);
+    box-shadow: 0 0 8px rgba(0,240,255,0.6);
+  }
+  .bar.red > span {
+    background: repeating-linear-gradient(90deg, #ff003c 0 8px, transparent 8px 10px);
+    box-shadow: 0 0 8px rgba(255,0,60,0.6);
+  }
+
+  /* ===== SCANLINE OVERLAY ===== */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.15) 0 1px,
+      transparent 1px 3px
+    );
+    mix-blend-mode: multiply;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>H4CK3R T4M4G0TCH1</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('wireless', this)">Wireless</div>
+    <div class="tab" onclick="showTab('usb', this)">USB</div>
+    <div class="tab" onclick="showTab('remote', this)">Remote Access</div>
+    <div class="tab" onclick="showTab('stego', this)">Steganography</div>
+    <div class="tab" onclick="showTab('settings', this)">Настройки</div>
+  </div>
+
+  <!-- WIRELESS -->
+  <div id="wireless" class="panel active">
+    <h3>Wi-Fi Scan</h3>
+    <div class="btn-row">
+      <button class="primary" onclick="demoOutput('wireless-out', '> SCANNING FREQUENCIES...\n\nSSID              SIGNAL  SECURITY\nHomeNetwork       87      WPA2\nCafe_Free_WiFi    64      OPEN\nNeighbor_5G       45      WPA3\nArasaka_Corp      22      WPA3-ENT')">SCAN</button>
+      <button onclick="demoOutput('wireless-out', '> CONNECTING TO HOMENETWORK...\n[OK] LINK ESTABLISHED')">CONNECT</button>
+      <button onclick="demoOutput('wireless-out', '> DISCONNECTED')">DISCONNECT</button>
+    </div>
+    <div class="input-row">
+      <input type="text" placeholder="SSID">
+      <input type="password" placeholder="PASSWORD">
+    </div>
+    <pre id="wireless-out">> AWAITING INPUT_</pre>
+  </div>
+
+  <!-- USB -->
+  <div id="usb" class="panel">
+    <h3>USB Devices</h3>
+    <div class="btn-row">
+      <button onclick="demoOutput('usb-out', 'Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\nBus 001 Device 002: ID 0bda:8179 Realtek RTL8188EUS 802.11n\nBus 001 Device 003: ID 0781:5567 SanDisk Cruzer Blade')">LIST</button>
+      <button onclick="demoOutput('usb-out', '> MOUNTING /dev/sda1 -> /media/usb\n[OK]')">MOUNT</button>
+      <button class="warn" onclick="demoOutput('usb-out', '> SAFE EJECT /dev/sda1\n[OK]')">EJECT</button>
+    </div>
+    <pre id="usb-out">> AWAITING INPUT_</pre>
+  </div>
+
+  <!-- REMOTE ACCESS -->
+  <div id="remote" class="panel">
+    <h3>Remote Access</h3>
+    <div class="btn-row">
+      <button onclick="demoOutput('remote-out', 'Active services:\nSSH   :22   LISTEN\nVNC   :5900 LISTEN')">STATUS</button>
+      <button class="warn" onclick="demoOutput('remote-out', '> STARTING X11VNC (LOCALHOST ONLY)...\n[OK]')">START VNC</button>
+      <button onclick="demoOutput('remote-out', '> CONNECTING REVERSE TUNNEL...\n[OK] LINK UP')">TUNNEL</button>
+    </div>
+    <pre id="remote-out">> AWAITING INPUT_</pre>
+  </div>
+
+  <!-- STEGANOGRAPHY -->
+  <div id="stego" class="panel">
+    <h3>Steganography</h3>
+    <div class="input-row">
+      <input type="text" placeholder="COVER IMAGE (JPG)">
+      <input type="text" placeholder="SECRET FILE">
+      <input type="password" placeholder="PASSPHRASE">
+    </div>
+    <div class="btn-row">
+      <button onclick="demoOutput('stego-out', '> EMBEDDING SECRET INTO COVER.JPG...\n[OK] DATA HIDDEN')">EMBED</button>
+      <button onclick="demoOutput('stego-out', '> EXTRACTING SECRET...\n[OK] DATA RECOVERED')">EXTRACT</button>
+    </div>
+    <pre id="stego-out">> AWAITING INPUT_</pre>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings" class="panel">
+    <h3>System Info</h3>
+    <div class="grid">
+      <div><strong>Uptime</strong>2 days, 4 hours</div>
+      <div><strong>Temperature</strong>52.3 °C</div>
+      <div><strong>Memory</strong>512 / 2048 MB</div>
+      <div><strong>Disk</strong>6.2 / 32 GB</div>
+      <div><strong>IP</strong>192.168.1.42</div>
+      <div><strong>Load</strong>0.42 0.31 0.28</div>
+    </div>
+    <div class="btn-row">
+      <button onclick="demoOutput('settings-out', 'Uptime: 2 days, 4 hours\nTemp: 52.3C\nRAM: 512/2048 MB\nDisk: 6.2/32 GB')">REFRESH</button>
+      <button class="warn" onclick="demoOutput('settings-out', '> REBOOT SCHEDULED... (DEMO)')">REBOOT</button>
+    </div>
+    <pre id="settings-out">> AWAITING INPUT_</pre>
+  </div>
+
+  <!-- ПИТОМЕЦ -->
+  <div class="pet-box">
+    <div class="pet-art">  (\_/)
+  (◉_◉)  //SYS
+  (") (")</div>
+    <div class="pet-stats">
+      <div><span class="label">Clawdbyte</span> <strong style="color:#fcee0a">LV.2</strong></div>
+      <div><span class="label">Energy</span><span class="bar"><span style="width:75%"></span></span></div>
+      <div><span class="label">Stealth</span><span class="bar cyan"><span style="width:60%"></span></span></div>
+      <div><span class="label">Curiosity</span><span class="bar"><span style="width:85%"></span></span></div>
+      <div><span class="label">Trust</span><span class="bar red"><span style="width:50%"></span></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(id, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+  }
+  function demoOutput(id, text) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+  }
+</script>
+</body>
+</html>
