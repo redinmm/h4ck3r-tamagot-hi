@@ -1,0 +1,89 @@
+#!/bin/sh
+# H4CK3R T4M4G0TCH1 X session: real XFCE desktop with the web shell on top.
+#
+# The kiosk Chromium window is the default "web shell".  "Desktop mode" only
+# closes Chromium: XFCE has been running underneath all the time, so the
+# styled desktop appears immediately.  Writing "web" back to the mode file
+# brings the fullscreen browser back.  No X server restart or re-login needed.
+set -u
+
+STATE_DIR="${TAMA_STATE_DIR:-/run/tamagotchi}"
+MODE_FILE="$STATE_DIR/session-mode"
+BROWSER="/usr/local/bin/tama-kiosk-browser"
+XFCE="/usr/bin/xfce4-session"
+KIOSK_PID=""
+XFCE_PID=""
+
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+# /run is tmpfs: every boot starts in the web shell.
+printf 'web\n' > "$MODE_FILE" 2>/dev/null || true
+
+stop_kiosk() {
+  if [ -n "${KIOSK_PID:-}" ]; then
+    kill -- "-$KIOSK_PID" 2>/dev/null || kill "$KIOSK_PID" 2>/dev/null || true
+    wait "$KIOSK_PID" 2>/dev/null || true
+    KIOSK_PID=""
+  fi
+  # Chromium is launched with --single-process, but be defensive about
+  # leftover zygote/renderer processes after a forced switch.
+  if command -v pkill >/dev/null 2>&1; then
+    pkill -TERM -f 'tamagotchi-chromium' 2>/dev/null || true
+  fi
+}
+
+start_kiosk() {
+  [ -x "$BROWSER" ] || return 0
+  setsid "$BROWSER" >/dev/null 2>&1 &
+  KIOSK_PID=$!
+}
+
+cleanup() {
+  stop_kiosk
+  if [ -n "${XFCE_PID:-}" ]; then
+    kill "$XFCE_PID" 2>/dev/null || true
+  fi
+  printf 'web\n' > "$MODE_FILE" 2>/dev/null || true
+}
+trap cleanup EXIT HUP INT TERM
+
+# Start the real desktop environment first.  All H4CK3R theming is installed
+# into the kiosk user's XFCE profile by install-all.sh.
+if [ -x "$XFCE" ]; then
+  "$XFCE" >/dev/null 2>&1 &
+  XFCE_PID=$!
+  # Give xfwm4/xfdesktop/xfce4-panel time to map windows before the browser
+  # covers them; without this the first frame can be grey on slow RK3328.
+  sleep 2
+else
+  # Last-resort fallback so the web shell still boots on a minimal system.
+  if command -v openbox >/dev/null 2>&1; then
+    openbox --sm-disable >/dev/null 2>&1 &
+    XFCE_PID=$!
+    sleep 1
+  fi
+fi
+
+# Kiosk display: no blanking, no DPMS, Flipper wallpaper on every monitor.
+if command -v xset >/dev/null 2>&1; then
+  xset s off s noblank -dpms >/dev/null 2>&1 || true
+fi
+if [ -x /usr/local/bin/tama-session-style ]; then
+  /usr/local/bin/tama-session-style >/dev/null 2>&1 &
+fi
+
+if [ "$(cat "$MODE_FILE" 2>/dev/null || echo web)" != "desktop" ]; then
+  start_kiosk
+fi
+
+while [ -n "${XFCE_PID:-}" ] && kill -0 "$XFCE_PID" 2>/dev/null; do
+  MODE="$(cat "$MODE_FILE" 2>/dev/null || echo web)"
+  if [ "$MODE" = "desktop" ]; then
+    stop_kiosk
+  else
+    if [ -z "${KIOSK_PID:-}" ] || ! kill -0 "$KIOSK_PID" 2>/dev/null; then
+      KIOSK_PID=""
+      start_kiosk
+    fi
+  fi
+  sleep 1
+done

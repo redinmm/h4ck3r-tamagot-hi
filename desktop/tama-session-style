@@ -1,0 +1,24 @@
+#!/bin/sh
+# Apply the H4CK3R wallpaper to every XFCE desktop monitor/workspace.
+# Called by tama-shell-session after xfdesktop has created its xfconf keys.
+BG="/usr/share/backgrounds/h4ck3r-desktop.png"
+[ -f "$BG" ] || exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+
+PROPS=""
+i=0
+while [ "$i" -lt 40 ]; do
+  PROPS="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' || true)"
+  [ -n "$PROPS" ] && break
+  i=$((i + 1))
+  sleep 0.25
+done
+[ -n "$PROPS" ] || exit 0
+
+printf '%s\n' "$PROPS" | while IFS= read -r prop; do
+  [ -n "$prop" ] || continue
+  base="${prop%/last-image}"
+  xfconf-query -c xfce4-desktop -p "$prop" -s "$BG" 2>/dev/null || true
+  xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 2>/dev/null || true
+done
+exit 0

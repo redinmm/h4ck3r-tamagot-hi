@@ -17,17 +17,22 @@
 | `tests/test_stego.py` | Тесты стеганографии |
 | `tests/test_system.py` | Тесты парсеров System dashboard |
 | `tests/test_auth.py` | Тесты Basic-авторизации |
+| `tests/test_desktop.py` | Тесты статуса и переключения веб/XFCE |
 | `tools/make_greeter_bg.py` | Генератор фона LightDM (только stdlib, PNG вручную) |
 | `assets/greeter-background.png` | Готовый фон 1920x1080 в стиле 2077 |
 | `lightdm/gtk-3.0/gtk.css` | Тема GTK-гретера H4CK3R-Greeter |
 | `lightdm/index.theme` | Описание темы greeter |
 | `lightdm/90-h4ck3r-greeter.conf` | Настройки lightdm-gtk-greeter (фон, шрифт, панель) |
-| `lightdm/90-h4ck3r.conf` | Настройки seat: greeter, kiosk-сессия, без гостя |
+| `lightdm/90-h4ck3r.conf` | Настройки seat: greeter, сессия `tamagotchi-shell`, без гостя |
 | `site/` | Информационный сайт проекта (HTTP :8080) |
 | `tamagotchi-site.service` | systemd-сервис сайта (пользователь `www-data`) |
-| `lightdm/tama-kiosk-session` | Скрипт запуска Chromium с малым потреблением ОЗУ |
-| `lightdm/tamagotchi-session.desktop` | LightDM-сессия «H4CK3R Kiosk» без XFCE |
-| `lightdm/tamagotchi-kiosk.desktop` | Автозапуск того же скрипта внутри XFCE |
+| `lightdm/tama-shell-session` | X-сессия: XFCE + полноэкранная веб-оболочка, переключение режимов |
+| `lightdm/tama-kiosk-browser` | Запуск Chromium kiosk (125%, single-process) |
+| `lightdm/tama-kiosk-session` | Совместимый запуск браузера без XFCE (openbox fallback) |
+| `lightdm/tama-session-switch` | Переключатель `web` / `desktop` через `/run/tamagotchi/session-mode` |
+| `lightdm/tamagotchi-shell.desktop` | LightDM-сессия «H4CK3R Shell» |
+| `lightdm/tamagotchi-console.desktop` | Ярлык/панельная кнопка «H4CK3R Console» для возврата в веб |
+| `desktop/` | Тема XFCE `H4CK3R-Flipper`, панель, горячие клавиши, обои |
 
 ## Установка на плату
 
@@ -47,7 +52,7 @@ sudo bash install-all.sh --deps --gui --usb-otg   # плюс OTG-оверлей 
 sudo bash install-all.sh --help
 ```
 
-Опции: `--deps` (apt-пакеты), `--gui` (greeter/kiosk/автозапуск),
+Опции: `--deps` (apt-пакеты), `--gui` (greeter, XFCE, сессия и автозапуск),
 `--usb-otg` (перевод OTG-порта в peripheral через overlay), `--no-site`
 (не ставить сайт на :8080), `--all` = `--deps --gui` (без USB OTG).
 
@@ -55,8 +60,9 @@ sudo bash install-all.sh --help
 
 - Повторный запуск идемпотентен: `/opt/tamagotchi/tls/web.env`,
   `cert.pem` и `key.pem` не перезаписываются, а пароль повторно не печатается.
-- `--gui` сам выбирает первого обычного пользователя для XFCE-автозапуска;
-  можно задать явно: `KIOSK_USER=matvey sudo -E bash install-all.sh --gui`.
+- `--gui` сам выбирает первого обычного пользователя для XFCE-профиля и
+  автологина; можно задать явно:
+  `KIOSK_USER=matvey sudo -E bash install-all.sh --gui`.
 - В конце скрипт проверяет `https://127.0.0.1:8000/api/health` и
   `http://127.0.0.1:8111/api/health` и печатает коды ответа.
 - Скрипт можно запускать и из `/opt/tamagotchi`: копирование файлов тогда
@@ -124,13 +130,17 @@ systemctl restart tamagotchi
 - `TAMA_USER` / `TAMA_PASSWORD` — логин и пароль окна входа в браузере;
 - `TAMA_REALM` — название области авторизации в окне входа;
 - `TAMA_TOKEN` — дополнительный API-токен. Если задан, запросы должны содержать
-  заголовок `X-Tamagotchi-Token: <токен>` (интерфейс сохраняет его в localStorage).
+  заголовок `X-Tamagotchi-Token: <токен>` (интерфейс сохраняет его в localStorage);
+- `TAMA_LOCAL_AUTH_BYPASS` — доверять запросам с loopback (`127.0.0.0/8`, `::1`),
+  по умолчанию `1`. Это нужно kiosk-браузеру на самой плате, который открывает
+  `https://localhost:8000/` без окна Basic Auth. Значение `0` требует авторизацию
+  и для localhost.
 
 ## Разделы и API
 
-Все запросы идут по HTTPS и требуют Basic-авторизацию браузера. Большинство
-эндпоинтов — `POST`, ответ JSON: `{ "ok": true, "output": "..." }`
-или `{ "ok": false, "error": "..." }`.
+Все запросы идут по HTTPS и требуют Basic-авторизацию браузера (кроме loopback,
+если включён `TAMA_LOCAL_AUTH_BYPASS`). Большинство эндпоинтов — `POST`, ответ
+JSON: `{ "ok": true, "output": "..." }` или `{ "ok": false, "error": "..." }`.
 
 | Категория | Эндпоинты |
 |-----------|-----------|
@@ -144,6 +154,7 @@ systemctl restart tamagotchi
 | Encodings | `/api/encodings/convert` (`algorithm`, `mode`, `text`, `key`, `iv`, `variant`) |
 | Logs & Audit | `/api/logs/get` (`kind`), `GET /api/logs/export?kind=...` |
 | System | `/api/system/metrics` или `GET /api/system/metrics` — структура `system` с метриками CPU/памяти/дисков/сети/процессов |
+| Misc / Desktop | `GET /api/desktop/status`, `/api/desktop/switch` (`mode`: `web` или `desktop`) — состояние и переключение реальной X-сессии |
 | Terminal | `/api/settings/exec` (`command`) — консоль самого одноплатника |
 | Настройки | `/api/settings/info` |
 | Служебные | `GET /`, `GET /api/health` |
@@ -162,15 +173,36 @@ SSH-команда на другом устройстве (по ключу ил�
 
 Категории расположены вертикально слева. Выбранная вкладка отражается в URL
 как `?tab=system` (и для остальных разделов тоже). Доступны семь тем оформления
-(Phosphor Terminal, Cyberpunk Neon, Ice Blue Recon, Amber Vault, Cyberpunk 2077,
+(Phosphor Terminal, Cyberpunk Neon, Ice Blue Recon, Flipper, Cyberpunk 2077,
 Blueprint Drafting, Bioluminescent Reef); выбор сохраняется в `localStorage`.
 Тема 2077 взята из `2077-theme-ui.html` (жёлтый/циан, скошенные углы,
-глитч-заголовок, сканлайны). **Blueprint Drafting** — синька с миллиметровой
-сеткой и пунктирными рамками, **Bioluminescent Reef** — глубоководное свечение
-с бирюзовыми капсулами и коралловыми акцентами.
+глитч-заголовок, сканлайны). **Flipper** — оранжево-чёрная тема в духе Flipper
+One с мягкими карточками и подсветкой; **Blueprint Drafting** — синька с
+миллиметровой сеткой и пунктирными рамками, **Bioluminescent Reef** —
+глубоководное свечение с бирюзовыми капсулами и коралловыми акцентами.
+
+### Misc — XFCE Desktop Environment
+
+Вкладка **Misc** (`?tab=misc`) переключает реальную графическую сессию между
+двумя режимами. По умолчанию работает полноэкранная **веб-оболочка** (Chromium
+`--kiosk`), а под ней уже запущен настоящий рабочий стол **XFCE**. Кнопка
+«Открыть рабочий стол» закрывает Chromium и показывает XFCE с панелью, меню
+Flipper, Thunar и терминалом. Возврат — значок **H4CK3R Console** на рабочем
+столе/панели, `Super+W`, `Ctrl+Alt+W` или `sudo tama-session-switch web`.
+Перезагрузка и повторный вход не нужны.
+
+Состояние хранится в `/run/tamagotchi/session-mode` (tmpfs, после загрузки
+всегда `web`). API: `GET /api/desktop/status`,
+`POST /api/desktop/switch` с `{"mode":"web"|"desktop"}`. Оформление XFCE —
+тема `H4CK3R-Flipper`: тёмные панели, оранжевый акцент Flipper One, обои
+H4CK3R, один закреплённый верхний panel, отключены blanking/DPMS.
+
+Это не веб-макет: переключение управляет LightDM/X-сессией через
+`/usr/local/bin/tama-session-switch`, а ярлык рабочего стола использует
+узкое NOPASSWD-правило sudoers только для этой команды.
 
 В разделе **Настройки → Мануал** встроена полная инструкция по консоли:
-18 раскрывающихся разделов, оглавление, поиск по тексту и кнопка печати/PDF.
+19 раскрывающихся разделов, оглавление, поиск по тексту и кнопка печати/PDF.
 Подвкладка **Параметры** содержит System Info, API-токен и настройки
 ориентации/масштаба.
 
@@ -195,58 +227,96 @@ Blueprint Drafting, Bioluminescent Reef); выбор сохраняется в `
 принудительным поворотом: горизонтального переполнения нет, дашборд загружает
 все 9 карточек и таблицы.
 
+### Управление стрелками и Enter/OK
+
+Интерфейс полностью управляется с клавиатуры или D-pad:
+
+- `↑` `↓` `←` `→` — перемещают фокус к ближайшему видимому элементу в выбранном
+  направлении: вкладки, кнопки, поля, ссылки, раскрывающиеся разделы мануала;
+- `Enter` или `OK` — нажимает выбранную кнопку/вкладку, открывает ссылку,
+  переключает чекбокс;
+- активный элемент обведён контрастной рамкой;
+- в текстовых полях, `textarea` и `select` стрелки работают штатно
+  (курсор/значение), а `Tab`/`Shift+Tab` переключают фокус дальше.
+
+Навигация не зависит от темы и ориентации экрана.
+
 X11 на плате отдаёт только `1920x1080`, а `xrandr --output default --rotate left`
 драйвером не поддерживается. Поэтому поворот реализован на уровне CSS; саму
 разрешающую способность/поворот панели нужно задавать на стороне дисплея или
 в device tree.
 
-### LightDM и автозапуск браузера
+### LightDM, XFCE и переключение режимов
 
-Установлены `lightdm`, `lightdm-gtk-greeter`, `chromium`. LightDM включён в
-`graphical.target`, сессия по умолчанию — `tamagotchi-kiosk` (Chromium без
-окружения рабочего стола), гость отключён. XFCE остаётся доступной альтернативой
-в меню сессий greeter.
+`--gui` устанавливает `lightdm`, `lightdm-gtk-greeter`, `chromium`, XFCE
+(`xfce4-session`, `xfce4-panel`, `xfwm4`, `xfdesktop4`, `xfce4-settings`,
+`xfce4-terminal`, `thunar`, `xfconf`) и `openbox` как аварийный fallback.
+LightDM включён в `graphical.target`, сессия по умолчанию —
+`tamagotchi-shell`, гость отключён. Для kiosk-пользователя создаётся
+автологин в эту сессию (`91-h4ck3r-autologin.conf`); если автологин отключить,
+появится greeter и пароль вводится вручную.
+
+X-сессия `/usr/local/bin/tama-shell-session`:
+
+1. запускает настоящий `xfce4-session` и ждёт появления панели/рабочего стола;
+2. запускает `tama-kiosk-browser` — Chromium `--kiosk` поверх XFCE (режим `web`);
+3. каждую секунду читает `/run/tamagotchi/session-mode`: значение `desktop`
+   закрывает Chromium, `web` — снова запускает его. XFCE не перезапускается,
+   поэтому переключение занимает около секунды.
 
 Файлы на плате:
 
-- `/etc/lightdm/lightdm.conf.d/90-h4ck3r.conf` — greeter и kiosk-сессия;
-- `/usr/share/xsessions/tamagotchi-session.desktop` — сессия «H4CK3R Kiosk»;
-- `/usr/local/bin/tama-kiosk-session` — единый скрипт запуска браузера;
+- `/etc/lightdm/lightdm.conf.d/90-h4ck3r.conf` — greeter и `user-session=tamagotchi-shell`;
+- `/etc/lightdm/lightdm.conf.d/91-h4ck3r-autologin.conf` — автологин kiosk-пользователя;
+- `/usr/share/xsessions/tamagotchi-shell.desktop` — сессия «H4CK3R Shell»;
+- `/usr/local/bin/tama-shell-session` — XFCE + веб-оболочка, цикл переключения;
+- `/usr/local/bin/tama-kiosk-browser` — Chromium kiosk на `https://localhost:8000/?tab=system&orientation=portrait-ccw`
+  (через `--host-resolver-rules=MAP localhost 127.0.0.1`, чтобы не зависеть от DHCP и IPv6).
+  Loopback доверяется бэкендом, поэтому на 7" экране не появляется запрос Basic Auth;
+  адрес можно переопределить через `TAMA_KIOSK_URL`;
+- `/usr/local/bin/tama-kiosk-session` — совместимый запуск без XFCE (openbox fallback);
+- `/usr/local/bin/tama-session-switch` — `web|desktop`, пишет mode-файл;
+- `/usr/local/bin/tama-session-style` — ставит обои H4CK3R на все мониторы XFCE;
+- `/etc/tamagotchi/session.conf` — `KIOSK_USER`, `KIOSK_GROUP`, `KIOSK_DISPLAY`;
+- `/etc/tmpfiles.d/tamagotchi-session.conf` — владелец `/run/tamagotchi`;
+- `/etc/sudoers.d/tamagotchi-session` — NOPASSWD только для `tama-session-switch`;
+- `/home/<user>/.config/xfce4/xfconf/xfce-perchannel-xml/` — тема, панель, xfwm4,
+  горячие клавиши, сессия (`xsettings`, `xfwm4`, `xfce4-panel`,
+  `xfce4-keyboard-shortcuts`, `xfce4-session`);
+- `/home/<user>/.config/xfce4/panel/launcher-2/tamagotchi-console.desktop` и
+  `/home/<user>/Desktop/H4CK3R Console.desktop` — возврат в веб-оболочку;
+- `/usr/share/themes/H4CK3R-Flipper/` — GTK3-тема и цвета xfwm4;
+- `/usr/share/backgrounds/h4ck3r-desktop.png` — обои рабочего стола;
 - `/etc/lightdm/lightdm-gtk-greeter.conf.d/90-h4ck3r-greeter.conf` — фон
   `/usr/share/backgrounds/h4ck3r-greeter.png`, моноширинный шрифт, нижняя панель;
 - `/usr/share/themes/H4CK3R-Greeter/gtk-3.0/gtk.css` — чёрно-жёлто-циановый
-  стиль в духе Cyberpunk 2077 (жёлтая рамка карточки входа, подчёркнутые поля,
-  active/hover кнопки). GTK3 не поддерживает `@keyframes`/`animation` и
-  `text-transform`, поэтому анимация заменена статическим свечением;
-- `/home/matvey/.config/autostart/tamagotchi-kiosk.desktop` — если выбран XFCE,
-  autostart всё равно вызывает тот же `/usr/local/bin/tama-kiosk-session`;
-  URL `https://192.168.1.36:8000/?tab=system&orientation=portrait-ccw`.
+  стиль greeter в духе Cyberpunk 2077.
 
-Масштаб: в киоске Chromium запускается с `--force-device-scale-factor=1.25`
+Старый автозапуск `~/.config/autostart/tamagotchi-kiosk.desktop` удаляется при
+обновлении: иначе XFCE запускал бы второй Chromium. Возврат из рабочего стола:
+ярлык **H4CK3R Console**, `Super+W`, `Ctrl+Alt+W` или
+`sudo tama-session-switch web`.
+
+Масштаб: Chromium запускается с `--force-device-scale-factor=1.25`
 (эквивалент 125%), плюс в сайдбаре есть селект «Масштаб» (100/110/125/150%) или
-параметр `?zoom=125` для обычного браузера.
-
-Фон генерируется локально без PIL/Pillow:
+параметр `?zoom=125` для обычного браузера. Обои генерируются локально:
 
 ```bash
 python3 tools/make_greeter_bg.py   # -> assets/greeter-background.png
 ```
 
-Автоповорот и автологин **не включены**: после включения питания показывается
-красивый greeter, пароль пользователя вводится вручную, затем сразу открывается
-дашборд. При первом запуске Chromium нужно один раз принять самоподписанный
-сертификат и ввести `h4ck3r` / `root`.
-
-Проверка: `systemctl is-active lightdm`, логи greeter —
-`/var/log/lightdm/seat0-greeter.log` (ошибок разбора CSS нет; оставшиеся
-предупреждения AT-SPI/Accounts безобидны). Автозапуск проверен в отдельном
-Xvfb-сеансе: процесс Chromium с `--kiosk` и нужным URL действительно стартует.
+Проверка: `systemctl is-active lightdm`, `cat /run/tamagotchi/session-mode`,
+`pgrep -af 'tama-shell-session|tamagotchi-chromium'`; логи —
+`/var/log/lightdm/seat0-greeter.log` и `~/.xsession-errors`. Принудительное
+переключение: `sudo tama-session-switch desktop` / `web`.
 
 ### Оптимизация ОЗУ
 
-- Вместо полноценного XFCE после входа запускается отдельная LightDM-сессия
-  `tamagotchi-kiosk`: нет `xfce4-panel`, `xfdesktop`, `Thunar`, `xfsettingsd`.
-  Для полноэкранного `--kiosk` используется минимальный `openbox` (~18 МиБ RSS).
+- Теперь поверх XFCE работает полноэкранный Chromium: так реализован настоящий
+  рабочий стол. XFCE (`xfce4-panel`, `xfdesktop`, `xfsettingsd`, `xfwm4`)
+  потребляет дополнительно ~120–180 МиБ; это осознанный компромисс.
+  Если XFCE не установлен, `tama-shell-session` падает обратно к `openbox`
+  (~18 МиБ RSS) и веб-оболочка продолжает работать.
 - Chromium запускается в режиме `--single-process`: суммарный RSS ~330 МиБ вместо
   ~820 МиБ при обычном multi-process. Дополнительно `--no-zygote`,
   `--disable-breakpad`, `--disable-crash-reporter`, `--renderer-process-limit=1`,

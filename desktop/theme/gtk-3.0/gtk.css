@@ -1,0 +1,201 @@
+/* H4CK3R Flipper — XFCE / GTK3 theme.
+ * Adwaita Dark is the base; only surfaces and the orange accent differ. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color flipper_bg #0a0a0c;
+@define-color flipper_panel #101013;
+@define-color flipper_surface #17171b;
+@define-color flipper_surface_alt #1f1f25;
+@define-color flipper_border #2f2f36;
+@define-color flipper_text #ececf0;
+@define-color flipper_dim #9a9aa2;
+@define-color flipper_accent #ff8200;
+@define-color flipper_accent_soft #ffab5e;
+
+window,
+.background {
+  background-color: @flipper_panel;
+  color: @flipper_text;
+}
+
+headerbar,
+.titlebar,
+decoration {
+  background-image: none;
+  background-color: #141418;
+  border-color: @flipper_border;
+  box-shadow: none;
+  color: @flipper_text;
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  background-color: #101013;
+  color: @flipper_dim;
+}
+
+button,
+menubutton,
+modelbutton {
+  background-image: none;
+  background-color: @flipper_surface;
+  border: 1px solid @flipper_border;
+  border-radius: 6px;
+  color: @flipper_text;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+button:hover,
+menubutton:hover,
+modelbutton:hover {
+  background-color: @flipper_surface_alt;
+  border-color: @flipper_accent;
+}
+
+button:checked,
+button:active,
+button:focus {
+  background-color: @flipper_accent;
+  border-color: @flipper_accent;
+  color: @flipper_bg;
+}
+
+entry,
+spinbutton,
+combobox button,
+searchentry {
+  background-image: none;
+  background-color: @flipper_bg;
+  border: 1px solid @flipper_border;
+  border-radius: 6px;
+  color: @flipper_text;
+  caret-color: @flipper_accent;
+}
+
+entry:focus,
+spinbutton:focus,
+combobox button:focus,
+searchentry:focus {
+  border-color: @flipper_accent;
+}
+
+menu,
+menuitem,
+popover,
+popover.background {
+  background-color: @flipper_surface;
+  color: @flipper_text;
+  border-color: @flipper_border;
+}
+
+menuitem:hover,
+modelbutton:hover {
+  background-color: @flipper_accent;
+  color: @flipper_bg;
+}
+
+notebook,
+notebook > header,
+stack,
+scrolledwindow,
+viewport {
+  background-color: @flipper_panel;
+  color: @flipper_text;
+}
+
+notebook > header > tabs > tab:checked {
+  border-color: @flipper_accent;
+  color: @flipper_accent_soft;
+}
+
+progressbar > trough > progress,
+scale highlight {
+  background-color: @flipper_accent;
+}
+
+checkbutton check:checked,
+radiobutton radio:checked {
+  background-color: @flipper_accent;
+  border-color: @flipper_accent;
+  color: @flipper_bg;
+}
+
+scrollbar slider {
+  background-color: @flipper_border;
+  border-color: @flipper_border;
+}
+
+scrollbar slider:hover {
+  background-color: @flipper_accent;
+}
+
+tooltip {
+  background-color: @flipper_surface_alt;
+  border-color: @flipper_accent;
+  color: @flipper_text;
+}
+
+/* XFCE panel: match the web console's persistent dark bar. */
+#XfcePanelWindow,
+.xfce4-panel,
+.panel {
+  background-color: @flipper_bg;
+  background-image: none;
+  color: @flipper_text;
+  border-color: @flipper_border;
+}
+
+#XfcePanelWindow button,
+.xfce4-panel button,
+.panel button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: @flipper_text;
+  box-shadow: none;
+}
+
+#XfcePanelWindow button:hover,
+.xfce4-panel button:hover,
+.panel button:hover {
+  background-color: @flipper_surface_alt;
+  border-color: @flipper_border;
+  color: @flipper_accent_soft;
+}
+
+#XfcePanelWindow button:checked,
+.xfce4-panel button:checked,
+.panel button:checked {
+  background-color: @flipper_accent;
+  color: @flipper_bg;
+}
+
+#XfcePanelWindow .clock,
+.xfce4-panel .clock,
+.panel .clock {
+  color: @flipper_accent_soft;
+  font-weight: bold;
+}
+
+.tasklist button {
+  color: @flipper_text;
+}
+
+.tasklist button:checked {
+  background-color: @flipper_surface_alt;
+  border-color: @flipper_accent;
+  color: @flipper_accent_soft;
+}
+
+/* Xfdesktop icon labels. */
+XfdesktopIconView.view {
+  background-color: transparent;
+  color: @flipper_text;
+  text-shadow: 1px 1px 2px #000;
+}
+
+XfdesktopIconView.view:selected {
+  background-color: alpha(@flipper_accent, 0.55);
+  color: #ffffff;
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=H4CK3R Shell
+Comment=XFCE desktop with the fullscreen Tamagotchi web shell
+Exec=/usr/local/bin/tama-shell-session
+TryExec=/usr/local/bin/tama-shell-session
+Icon=utilities-terminal

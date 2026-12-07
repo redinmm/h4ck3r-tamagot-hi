@@ -76,12 +76,24 @@ if [ "$DO_SITE" -eq 1 ]; then
 fi
 if [ "$DO_GUI" -eq 1 ]; then
   need_file lightdm/tama-kiosk-session
-  need_file lightdm/tamagotchi-session.desktop
-  need_file lightdm/tamagotchi-kiosk.desktop
+  need_file lightdm/tama-kiosk-browser
+  need_file lightdm/tama-shell-session
+  need_file lightdm/tama-session-switch
+  need_file lightdm/tamagotchi-shell.desktop
+  need_file lightdm/tamagotchi-console.desktop
   need_file lightdm/90-h4ck3r.conf
   need_file lightdm/90-h4ck3r-greeter.conf
   need_file lightdm/index.theme
   need_file lightdm/gtk-3.0/gtk.css
+  need_file desktop/tama-session-style
+  need_file desktop/theme/index.theme
+  need_file desktop/theme/gtk-3.0/gtk.css
+  need_file desktop/theme/xfwm4/themerc
+  need_file desktop/xfce4/xsettings.xml
+  need_file desktop/xfce4/xfwm4.xml
+  need_file desktop/xfce4/xfce4-panel.xml
+  need_file desktop/xfce4/xfce4-keyboard-shortcuts.xml
+  need_file desktop/xfce4/xfce4-session.xml
   need_file assets/greeter-background.png
 fi
 
@@ -90,7 +102,7 @@ if [ "$DO_DEPS" -eq 1 ]; then
   log "Installing core packages (apt)"
   apt-get update || warn "apt-get update failed; using existing package lists."
   apt-get install -y --no-install-recommends \
-    python3 openssl ca-certificates curl iproute2 procps \
+    python3 openssl ca-certificates curl iproute2 procps sudo \
     || warn "Core package installation incomplete; continuing."
 
   log "Installing optional recon / remote tools (apt)"
@@ -108,6 +120,8 @@ if [ "$DO_DEPS" -eq 1 ]; then
     log "Installing GUI packages (apt)"
     apt-get install -y --no-install-recommends \
       lightdm lightdm-gtk-greeter chromium openbox x11-xserver-utils \
+      xfce4-session xfce4-panel xfwm4 xfdesktop4 xfce4-settings \
+      xfce4-terminal thunar xfconf dbus-x11 adwaita-icon-theme \
       fonts-dejavu-core \
       || warn "GUI packages incomplete; kiosk may not start until they are installed."
   fi
@@ -117,7 +131,7 @@ if [ "$SRC" = "$DEST" ]; then
   log "Using existing application directory $DEST"
 else
   log "Installing application files to $DEST"
-  mkdir -p "$DEST/web" "$DEST/tools" "$DEST/assets" "$DEST/lightdm" "$DEST/site" "$DEST/tests"
+  mkdir -p "$DEST/web" "$DEST/tools" "$DEST/assets" "$DEST/lightdm" "$DEST/desktop" "$DEST/site" "$DEST/tests"
 
   install -m 644 "$SRC/server.py" "$DEST/server.py"
   install -m 644 "$SRC/stego.py" "$DEST/stego.py"
@@ -141,6 +155,9 @@ else
   fi
   if [ -d "$SRC/lightdm" ]; then
     cp -a "$SRC/lightdm/." "$DEST/lightdm/"
+  fi
+  if [ -d "$SRC/desktop" ]; then
+    cp -a "$SRC/desktop/." "$DEST/desktop/"
   fi
   if [ -d "$SRC/tests" ]; then
     cp -a "$SRC/tests/." "$DEST/tests/"
@@ -281,17 +298,38 @@ DTS
 fi
 
 if [ "$DO_GUI" -eq 1 ]; then
-  log "LightDM greeter + kiosk session"
+  log "LightDM greeter + XFCE desktop + web shell session"
   install -d /usr/share/backgrounds /usr/share/themes/H4CK3R-Greeter/gtk-3.0 \
+    /usr/share/themes/H4CK3R-Flipper/gtk-3.0 /usr/share/themes/H4CK3R-Flipper/xfwm4 \
     /usr/share/xsessions /etc/lightdm/lightdm.conf.d /etc/lightdm/lightdm-gtk-greeter.conf.d \
-    /usr/local/bin
+    /usr/local/bin /etc/tamagotchi /etc/tmpfiles.d /etc/sudoers.d
 
   install -m 644 "$DEST/assets/greeter-background.png" /usr/share/backgrounds/h4ck3r-greeter.png
+  install -m 644 "$DEST/assets/greeter-background.png" /usr/share/backgrounds/h4ck3r-desktop.png
   install -m 644 "$DEST/lightdm/gtk-3.0/gtk.css" /usr/share/themes/H4CK3R-Greeter/gtk-3.0/gtk.css
   install -m 644 "$DEST/lightdm/index.theme" /usr/share/themes/H4CK3R-Greeter/index.theme
   install -m 644 "$DEST/lightdm/90-h4ck3r.conf" /etc/lightdm/lightdm.conf.d/90-h4ck3r.conf
   install -m 644 "$DEST/lightdm/90-h4ck3r-greeter.conf" /etc/lightdm/lightdm-gtk-greeter.conf.d/90-h4ck3r-greeter.conf
-  install -m 644 "$DEST/lightdm/tamagotchi-session.desktop" /usr/share/xsessions/tamagotchi-session.desktop
+
+  # Flipper desktop theme: GTK controls + xfwm4 window decorations.
+  install -m 644 "$DEST/desktop/theme/index.theme" /usr/share/themes/H4CK3R-Flipper/index.theme
+  install -m 644 "$DEST/desktop/theme/gtk-3.0/gtk.css" /usr/share/themes/H4CK3R-Flipper/gtk-3.0/gtk.css
+  XFWM_SRC=""
+  for p in /usr/share/themes/Default/xfwm4 /usr/share/themes/Daloa/xfwm4 \
+           /usr/share/xfwm4/themes/default/xfwm4 /usr/share/xfwm4/themes/Default/xfwm4; do
+    if [ -d "$p" ]; then XFWM_SRC="$p"; break; fi
+  done
+  if [ -n "$XFWM_SRC" ]; then
+    cp -a "$XFWM_SRC/." /usr/share/themes/H4CK3R-Flipper/xfwm4/
+    echo "Copied xfwm4 decoration assets from $XFWM_SRC"
+  else
+    warn "Stock xfwm4 theme not found; H4CK3R-Flipper will use colour fallback"
+  fi
+  install -m 644 "$DEST/desktop/theme/xfwm4/themerc" /usr/share/themes/H4CK3R-Flipper/xfwm4/themerc
+
+  # X session: XFCE stays running underneath, Chromium is the web shell on top.
+  install -m 644 "$DEST/lightdm/tamagotchi-shell.desktop" /usr/share/xsessions/tamagotchi-shell.desktop
+  rm -f /usr/share/xsessions/tamagotchi-session.desktop /usr/share/xsessions/tamagotchi-kiosk.desktop
 
   # Choose the kiosk user: explicit $KIOSK_USER, else the first regular account.
   if [ -z "$KIOSK_USER" ]; then
@@ -299,29 +337,102 @@ if [ "$DO_GUI" -eq 1 ]; then
     [ -n "$KIOSK_USER" ] || KIOSK_USER="root"
   fi
   KIOSK_HOME=""
+  KIOSK_GROUP="root"
   if id "$KIOSK_USER" >/dev/null 2>&1; then
     KIOSK_HOME="$(getent passwd "$KIOSK_USER" | cut -d: -f6)"
+    KIOSK_GROUP="$(id -gn "$KIOSK_USER")"
   fi
   KIOSK_HOME_USE="${KIOSK_HOME:-/home/matvey}"
 
   # Kiosk launcher: keep source file, but rewrite URL and Chromium profile path.
-  KIOSK_URL="${TAMA_KIOSK_URL:-https://${BOARD_IP}:8000/?tab=system&orientation=portrait-ccw}"
+  # Loopback is trusted by the backend (TAMA_LOCAL_AUTH_BYPASS=1), so the
+  # 7" display opens the console without an interactive Basic Auth prompt.
+  KIOSK_URL="${TAMA_KIOSK_URL:-https://localhost:8000/?tab=system&orientation=portrait-ccw}"
   KIOSK_URL_SED="$(printf '%s' "$KIOSK_URL" | sed -e 's/\\/\\\\/g' -e 's/&/\\&/g' -e 's/|/\\|/g')"
   KIOSK_HOME_SED="$(printf '%s' "$KIOSK_HOME_USE" | sed -e 's/\\/\\\\/g' -e 's/&/\\&/g' -e 's/|/\\|/g')"
-  sed -e "s|https://[0-9.]\+:8000/?tab=system&orientation=portrait-ccw|${KIOSK_URL_SED}|g" \
+  sed -e "s|https://[A-Za-z0-9.]\+:8000/?tab=system&orientation=portrait-ccw|${KIOSK_URL_SED}|g" \
       -e "s|/home/matvey|${KIOSK_HOME_SED}|g" \
-    "$DEST/lightdm/tama-kiosk-session" > /usr/local/bin/tama-kiosk-session
-  chmod 755 /usr/local/bin/tama-kiosk-session
+    "$DEST/lightdm/tama-kiosk-browser" > /usr/local/bin/tama-kiosk-browser
+  chmod 755 /usr/local/bin/tama-kiosk-browser
+  install -m 755 "$DEST/lightdm/tama-kiosk-session" /usr/local/bin/tama-kiosk-session
+  install -m 755 "$DEST/lightdm/tama-shell-session" /usr/local/bin/tama-shell-session
+  install -m 755 "$DEST/lightdm/tama-session-switch" /usr/local/bin/tama-session-switch
+  install -m 755 "$DEST/desktop/tama-session-style" /usr/local/bin/tama-session-style
 
   if [ -n "$KIOSK_HOME" ]; then
-    KIOSK_GROUP="$(id -gn "$KIOSK_USER")"
-    install -d -m 755 -o "$KIOSK_USER" -g "$KIOSK_GROUP" "$KIOSK_HOME/.config/autostart"
+    install -d -m 755 -o "$KIOSK_USER" -g "$KIOSK_GROUP" \
+      "$KIOSK_HOME/.config/xfce4/xfconf/xfce-perchannel-xml" \
+      "$KIOSK_HOME/.config/xfce4/panel/launcher-2" \
+      "$KIOSK_HOME/.local/share/applications" \
+      "$KIOSK_HOME/Desktop"
+
+    # XFCE profile: theme, window manager, one locked top panel, shortcuts.
+    for xf in xsettings xfwm4 xfce4-panel xfce4-keyboard-shortcuts xfce4-session; do
+      sed -e "s|/home/matvey|${KIOSK_HOME_SED}|g" \
+        "$DEST/desktop/xfce4/$xf.xml" > "/tmp/tama-xfce-$xf.xml"
+      install -m 644 -o "$KIOSK_USER" -g "$KIOSK_GROUP" \
+        "/tmp/tama-xfce-$xf.xml" \
+        "$KIOSK_HOME/.config/xfce4/xfconf/xfce-perchannel-xml/$xf.xml"
+      rm -f "/tmp/tama-xfce-$xf.xml"
+    done
+
+    # Panel launcher item and a desktop icon that bring the web shell back.
     install -m 644 -o "$KIOSK_USER" -g "$KIOSK_GROUP" \
-      "$DEST/lightdm/tamagotchi-kiosk.desktop" "$KIOSK_HOME/.config/autostart/tamagotchi-kiosk.desktop"
-    echo "Installed XFCE autostart for user: $KIOSK_USER"
+      "$DEST/lightdm/tamagotchi-console.desktop" \
+      "$KIOSK_HOME/.config/xfce4/panel/launcher-2/tamagotchi-console.desktop"
+    install -m 644 -o "$KIOSK_USER" -g "$KIOSK_GROUP" \
+      "$DEST/lightdm/tamagotchi-console.desktop" \
+      "$KIOSK_HOME/.local/share/applications/tamagotchi-console.desktop"
+    install -m 755 -o "$KIOSK_USER" -g "$KIOSK_GROUP" \
+      "$DEST/lightdm/tamagotchi-console.desktop" \
+      "$KIOSK_HOME/Desktop/H4CK3R Console.desktop"
+    # Old XFCE autostart launched a second Chromium over the desktop.
+    rm -f "$KIOSK_HOME/.config/autostart/tamagotchi-kiosk.desktop"
+
+    # Best-effort: mark the desktop launcher trusted for xfdesktop.
+    if command -v runuser >/dev/null 2>&1 && command -v gio >/dev/null 2>&1; then
+      runuser -u "$KIOSK_USER" -- gio set \
+        "$KIOSK_HOME/Desktop/H4CK3R Console.desktop" metadata::trusted true \
+        >/dev/null 2>&1 || true
+    fi
+    echo "Installed XFCE desktop profile and console launcher for user: $KIOSK_USER"
   else
-    warn "KIOSK_USER '$KIOSK_USER' not found; skipped autostart desktop file"
+    warn "KIOSK_USER '$KIOSK_USER' not found; skipped XFCE profile"
   fi
+
+  # Helper reads this file when launching the browser outside the wrapper.
+  umask 022
+  printf 'KIOSK_USER=%s\nKIOSK_GROUP=%s\nKIOSK_DISPLAY=:0\n' \
+    "$KIOSK_USER" "$KIOSK_GROUP" > /etc/tamagotchi/session.conf
+  chmod 644 /etc/tamagotchi/session.conf
+
+  # The desktop launcher may only write the mode file through this one command.
+  if command -v visudo >/dev/null 2>&1; then
+    printf '%s ALL=(root) NOPASSWD: /usr/local/bin/tama-session-switch\n' \
+      "$KIOSK_USER" > /etc/sudoers.d/tamagotchi-session
+    chmod 440 /etc/sudoers.d/tamagotchi-session
+    if ! visudo -cf /etc/sudoers.d/tamagotchi-session >/dev/null 2>&1; then
+      warn "sudoers drop-in validation failed; removing it"
+      rm -f /etc/sudoers.d/tamagotchi-session
+    fi
+  fi
+
+  # /run is tmpfs: let the kiosk session own the mode file.
+  printf 'd /run/tamagotchi 0775 %s %s -\n' "$KIOSK_USER" "$KIOSK_GROUP" \
+    > /etc/tmpfiles.d/tamagotchi-session.conf
+  chmod 644 /etc/tmpfiles.d/tamagotchi-session.conf
+  systemd-tmpfiles --create /etc/tmpfiles.d/tamagotchi-session.conf >/dev/null 2>&1 || true
+  install -d -m 775 -o "$KIOSK_USER" -g "$KIOSK_GROUP" /run/tamagotchi 2>/dev/null || true
+  chown "$KIOSK_USER:$KIOSK_GROUP" /run/tamagotchi 2>/dev/null || true
+  chmod 775 /run/tamagotchi 2>/dev/null || true
+  printf 'web\n' > /run/tamagotchi/session-mode 2>/dev/null || true
+  chown "$KIOSK_USER:$KIOSK_GROUP" /run/tamagotchi/session-mode 2>/dev/null || true
+  chmod 664 /run/tamagotchi/session-mode 2>/dev/null || true
+
+  # Kiosk autologin into the shell session (web shell is mode "web" on boot).
+  printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\nautologin-session=tamagotchi-shell\n' \
+    "$KIOSK_USER" > /etc/lightdm/lightdm.conf.d/91-h4ck3r-autologin.conf
+  chmod 644 /etc/lightdm/lightdm.conf.d/91-h4ck3r-autologin.conf
 
   systemctl enable lightdm.service >/dev/null 2>&1 || true
   systemctl set-default graphical.target >/dev/null 2>&1 || true

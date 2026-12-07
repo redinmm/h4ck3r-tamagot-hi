@@ -1,0 +1,21 @@
+# H4CK3R Flipper xfwm4 colors.  The installer copies the stock Default
+# decoration images first, then drops this themerc on top.
+active_text_color=#ffb066
+active_text_shadow_color=#000000
+inactive_text_color=#8a8a92
+inactive_text_shadow_color=#000000
+active_border_color=#ff8200
+inactive_border_color=#2b2b31
+active_color_1=#141418
+active_color_2=#141418
+inactive_color_1=#0e0e11
+inactive_color_2=#0e0e11
+title_shadow_active=false
+title_shadow_inactive=false
+title_horizontal_offset=6
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1
+button_offset=2
+button_spacing=2
+full_width_title=true
+maximized_offsets=none

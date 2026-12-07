@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=H4CK3R Flipper
+Comment=Dark H4CK3R desktop with Flipper One orange accents
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=H4CK3R-Flipper
+MetacityTheme=H4CK3R-Flipper
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=menu:minimize,maximize,close

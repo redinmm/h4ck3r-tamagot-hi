@@ -4,7 +4,8 @@
 
   var picker = document.getElementById('themePicker');
   var mock = document.getElementById('themeMock');
-  var themes = ['phosphor', 'cyberpunk', 'ice', 'amber', '2077'];
+  var themes = ['phosphor', 'cyberpunk', 'ice', 'flipper', '2077',
+                'blueprint', 'bioluminescence'];
 
   function applyTheme(name) {
     if (themes.indexOf(name) === -1) return;

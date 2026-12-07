@@ -252,8 +252,10 @@ h2 { margin: 0; font-size: clamp(25px, 3.4vw, 42px); color: #fff; letter-spacing
 .mock.theme-phosphor { --mock-accent: #00ff41; --mock-bg: #020a03; --mock-panel: #041207; --mock-text: #00ff41; }
 .mock.theme-cyberpunk { --mock-accent: #ff2bd6; --mock-bg: #0d0416; --mock-panel: #170823; --mock-text: #ff7ae8; }
 .mock.theme-ice { --mock-accent: #6fdcff; --mock-bg: #031019; --mock-panel: #071c29; --mock-text: #a6eaff; }
-.mock.theme-amber { --mock-accent: #ffb000; --mock-bg: #100b02; --mock-panel: #1b1304; --mock-text: #ffc84d; }
+.mock.theme-flipper { --mock-accent: #ff8200; --mock-bg: #0a0a0c; --mock-panel: #151519; --mock-text: #f0f0f3; }
 .mock.theme-2077 { --mock-accent: #fcee0a; --mock-bg: #050808; --mock-panel: #0b1015; --mock-text: #fcee0a; }
+.mock.theme-blueprint { --mock-accent: #7cc8ff; --mock-bg: #071c34; --mock-panel: #0b2948; --mock-text: #d6efff; }
+.mock.theme-bioluminescence { --mock-accent: #4dffcf; --mock-bg: #021613; --mock-panel: #052a24; --mock-text: #b8fff0; }
 
 /* Specs */
 .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }

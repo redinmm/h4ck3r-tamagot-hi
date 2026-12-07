@@ -1,0 +1,73 @@
+#!/bin/sh
+# Switch between the fullscreen web shell and the real XFCE desktop.
+#
+# Usage: tama-session-switch web|desktop
+# Runs as root (from the tamagotchi backend or via the NOPASSWD sudoers rule
+# installed for the kiosk user).  It only writes a mode file; the running
+# tama-shell-session notices the change within a second.  Direct fallbacks
+# keep the command useful in a plain XFCE session without the wrapper.
+set -u
+
+MODE="${1:-}"
+case "$MODE" in
+  web|desktop) ;;
+  *) echo "usage: tama-session-switch web|desktop" >&2; exit 2 ;;
+esac
+
+CONF="/etc/tamagotchi/session.conf"
+KIOSK_USER=""
+KIOSK_DISPLAY=":0"
+if [ -r "$CONF" ]; then
+  # shellcheck disable=SC1090
+  . "$CONF"
+fi
+if [ -z "$KIOSK_USER" ]; then
+  KIOSK_USER="$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }')"
+fi
+
+STATE_DIR="${TAMA_STATE_DIR:-/run/tamagotchi}"
+MODE_FILE="$STATE_DIR/session-mode"
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+printf '%s\n' "$MODE" > "$MODE_FILE.tmp" 2>/dev/null \
+  && mv -f "$MODE_FILE.tmp" "$MODE_FILE" 2>/dev/null \
+  || printf '%s\n' "$MODE" > "$MODE_FILE"
+chmod 664 "$MODE_FILE" 2>/dev/null || true
+if [ -n "$KIOSK_USER" ] && id "$KIOSK_USER" >/dev/null 2>&1; then
+  chown "$KIOSK_USER" "$MODE_FILE" 2>/dev/null || true
+fi
+echo "session mode: $MODE"
+
+WRAPPER_RUNNING=0
+if command -v pgrep >/dev/null 2>&1 && pgrep -f '[t]ama-shell-session' >/dev/null 2>&1; then
+  WRAPPER_RUNNING=1
+fi
+
+if [ "$MODE" = "desktop" ]; then
+  # The wrapper closes Chromium on its next tick (keeps the HTTP response
+  # alive).  In a plain XFCE session we have to do it ourselves.
+  if [ "$WRAPPER_RUNNING" -eq 0 ] && command -v pkill >/dev/null 2>&1; then
+    pkill -TERM -f 'tamagotchi-chromium' 2>/dev/null || true
+  fi
+  exit 0
+fi
+
+# web mode: tama-shell-session starts Chromium itself.  Fallback for a normal
+# XFCE login where the wrapper is not running.
+[ "$WRAPPER_RUNNING" -eq 1 ] && exit 0
+[ -x /usr/local/bin/tama-kiosk-browser ] || exit 0
+[ -n "$KIOSK_USER" ] || exit 0
+id "$KIOSK_USER" >/dev/null 2>&1 || exit 0
+
+KIOSK_HOME="$(getent passwd "$KIOSK_USER" | cut -d: -f6)"
+XAUTH="$KIOSK_HOME/.Xauthority"
+[ -f "$XAUTH" ] || XAUTH=""
+# Detach from the switch process so the browser survives sudo/session exit.
+if command -v runuser >/dev/null 2>&1; then
+  runuser -u "$KIOSK_USER" -- env DISPLAY="$KIOSK_DISPLAY" XAUTHORITY="$XAUTH" \
+    /usr/local/bin/tama-kiosk-browser >/dev/null 2>&1 &
+elif command -v su >/dev/null 2>&1; then
+  su -s /bin/sh "$KIOSK_USER" -c \
+    "DISPLAY='$KIOSK_DISPLAY' XAUTHORITY='$XAUTH' /usr/local/bin/tama-kiosk-browser" \
+    >/dev/null 2>&1 &
+fi
+exit 0

@@ -229,36 +229,98 @@
           border-radius: 4px; padding: 6px;
         }
 
-        /* === 🎨 Тема 4: Amber Vault === */
-        body.theme-amber {
-          background: #1a1206;
-          color: #ffb000;
-          font-family: 'VT323', 'Share Tech Mono', monospace;
+        /* === 🎨 Тема 4: Flipper (оранжевый Flipper One) === */
+        body.theme-flipper {
+          background-color: #0a0a0c;
+          background-image:
+            radial-gradient(circle at 12% 6%, rgba(255,130,0,.12), transparent 34%),
+            radial-gradient(circle at 90% 96%, rgba(255,130,0,.07), transparent 42%),
+            repeating-linear-gradient(135deg, transparent 0 76px, rgba(255,130,0,.028) 76px 78px);
+          color: #ececf0;
+          font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+          letter-spacing: .2px;
         }
-        body.theme-amber::before {
-          content: ""; position: fixed; inset: 0; pointer-events: none;
-          background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
-          z-index: 9998;
+        body.theme-flipper::before {
+          content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+          background: radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(0,0,0,.42) 100%);
         }
-        body.theme-amber h1 {
-          color: #ffd700; text-shadow: 0 0 6px #ff8c00;
+        body.theme-flipper .layout { position: relative; z-index: 1; }
+        body.theme-flipper .sidebar {
+          background: rgba(12,12,14,.96); border-right: 1px solid #2b2b30;
         }
-        body.theme-amber .panel {
-          border: 3px double #5c3d0e; background: #0d0903;
-          box-shadow: inset 0 0 20px rgba(255,176,0,0.15);
+        body.theme-flipper .brand {
+          color: #ff8200; letter-spacing: 1.5px;
+          text-shadow: 0 0 14px rgba(255,130,0,.4);
         }
-        body.theme-amber .tab {
-          border: 1px solid #5c3d0e; background: #2a1f0a; color: #ffb000;
+        body.theme-flipper h1 {
+          color: #ff8200; text-transform: uppercase; letter-spacing: 2px;
+          text-shadow: 0 0 16px rgba(255,130,0,.28);
         }
-        body.theme-amber .tab.active {
-          background: #5c3d0e; color: #ffd700; border-bottom: 3px solid #ffd700;
+        body.theme-flipper h3,
+        body.theme-flipper h4 { color: #ffb066; border-bottom-color: rgba(255,130,0,.35); }
+        body.theme-flipper .panel {
+          background: rgba(19,19,22,.92); border: 1px solid #2e2e34; border-radius: 14px;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 12px 34px rgba(0,0,0,.38);
         }
-        body.theme-amber pre {
-          background: #0d0903; border: 1px solid #5c3d0e;
-          box-shadow: inset 0 0 20px rgba(255,176,0,0.15); color: #ffb000;
+        body.theme-flipper .tab {
+          border: 1px solid #303036; border-radius: 10px;
+          background: #151518; color: #b9b9c2;
         }
-        body.theme-amber input {
-          background: #0d0903; color: #ffb000; border: 1px solid #5c3d0e;
+        body.theme-flipper .tab:hover {
+          color: #ff8200; border-color: rgba(255,130,0,.7); filter: none;
+        }
+        body.theme-flipper .tab.active {
+          background: #ff8200; color: #0a0a0c; border-color: #ff8200;
+          font-weight: bold; box-shadow: 0 0 16px rgba(255,130,0,.35);
+        }
+        body.theme-flipper .subtab {
+          border: 1px solid #303036; border-radius: 999px;
+          background: #151518; color: #c7c7cf;
+        }
+        body.theme-flipper .subtab.active {
+          background: #ff8200; color: #0a0a0c; border-color: #ff8200;
+        }
+        body.theme-flipper pre {
+          background: #0c0c0e; border: 1px solid #2b2b30; border-radius: 10px;
+          color: #ffcf9e;
+        }
+        body.theme-flipper input,
+        body.theme-flipper textarea,
+        body.theme-flipper select {
+          background: #0c0c0e; color: #f2f2f5; border: 1px solid #34343a;
+          border-radius: 8px;
+        }
+        body.theme-flipper input:focus,
+        body.theme-flipper textarea:focus,
+        body.theme-flipper select:focus {
+          outline: none; border-color: #ff8200; box-shadow: 0 0 0 2px rgba(255,130,0,.18);
+        }
+        body.theme-flipper input::placeholder { color: #6d6d76; }
+        body.theme-flipper button {
+          background: #17171a; color: #ffab5e; border: 1px solid #43434a;
+          border-radius: 8px;
+        }
+        body.theme-flipper button:hover {
+          background: #ff8200; color: #0a0a0c; border-color: #ff8200; filter: none;
+          box-shadow: 0 0 16px rgba(255,130,0,.35);
+        }
+        body.theme-flipper button.warn { color: #ff5c5c; border-color: #6b2a2a; }
+        body.theme-flipper button.warn:hover { background: #ff5c5c; color: #0a0a0c; }
+        body.theme-flipper .metric-card {
+          background: #101013; border: 1px solid #2e2e34; border-top: 2px solid #ff8200;
+          border-radius: 12px;
+        }
+        body.theme-flipper .metric-label { color: #ffab5e; opacity: 1; }
+        body.theme-flipper .meter { background: #0a0a0c; border: 1px solid #2e2e34; border-radius: 999px; }
+        body.theme-flipper .meter > i {
+          background: linear-gradient(90deg, #ff8200, #ffc46b); border-radius: 999px;
+        }
+        body.theme-flipper .data-table th,
+        body.theme-flipper .data-table td { border-bottom-color: rgba(255,130,0,.22); }
+        body.theme-flipper a { color: #ffb066; }
+        body.theme-flipper .manual-sec,
+        body.theme-flipper .attack-card {
+          border-radius: 10px; background: rgba(255,130,0,.035);
         }
 
         /* === 🎨 Тема 5: Cyberpunk 2077 (из 2077-theme-ui.html) === */
@@ -548,13 +610,73 @@
         body.theme-ice textarea, body.theme-ice select { background:#061019; color:#c8e6f5; border:1px solid #1e3a5f; border-radius:4px; }
         body.theme-ice button { background:#26a69a; color:#061019; border:none; border-radius:4px; }
         body.theme-ice .sidebar { background:#08111b; border-color:#1e3a5f; }
-        body.theme-amber textarea, body.theme-amber select { background:#0d0903; color:#ffb000; border:1px solid #5c3d0e; }
-        body.theme-amber button { background:#2a1f0a; color:#ffd700; border:1px solid #5c3d0e; }
-        body.theme-amber .sidebar { background:#0d0903; border-color:#5c3d0e; }
+        body.theme-flipper textarea, body.theme-flipper select { background:#0c0c0e; color:#f2f2f5; border:1px solid #34343a; }
+        body.theme-flipper .sidebar { background:rgba(12,12,14,.96); border-color:#2b2b30; }
         .theme-phosphor .subtab.active { color:#003300; background:#33ff33; }
         .theme-cyberpunk .subtab.active { color:#0d0221; background:#ff2a6d; }
         .theme-ice .subtab.active { color:#061019; background:#4fc3f7; border-color:#4fc3f7; }
-        .theme-amber .subtab.active { color:#0d0903; background:#ffd700; }
+        .theme-flipper .subtab.active { color:#0a0a0c; background:#ff8200; border-color:#ff8200; }
+
+        /* === Desktop Environment switch (вкладка Misc) === */
+        body.theme-flipper { --desk-accent: #ff8200; }
+        .de-card {
+          border: 1px solid currentColor; padding: 12px;
+          background: rgba(127,127,127,.05);
+        }
+        .de-head {
+          display: flex; align-items: flex-start; justify-content: space-between;
+          gap: 10px; flex-wrap: wrap;
+        }
+        .de-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .de-mark { width: 36px; height: 36px; flex: 0 0 auto; color: var(--desk-accent, currentColor); }
+        .de-title b { display: block; letter-spacing: 1.2px; font-size: 14px; }
+        .de-title span { display: block; font-size: 11px; opacity: .7; margin-top: 2px; line-height: 1.35; }
+        .de-mode {
+          border: 1px solid currentColor; border-radius: 999px; padding: 3px 9px;
+          font-size: 11px; white-space: nowrap; letter-spacing: .4px;
+        }
+        .de-mode.desktop {
+          border-color: var(--desk-accent, currentColor);
+          color: var(--desk-accent, currentColor);
+        }
+        .de-mode.unknown { opacity: .6; }
+        .de-grid {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+          gap: 8px; margin: 12px 0;
+        }
+        .de-item { border: 1px dashed rgba(127,127,127,.5); padding: 7px 8px; min-width: 0; }
+        .de-item span {
+          display: block; font-size: 9.5px; text-transform: uppercase;
+          letter-spacing: 1px; opacity: .6;
+        }
+        .de-item b { display: block; font-size: 12px; margin-top: 3px; word-break: break-word; }
+        .de-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 8px; }
+        .de-actions .de-primary {
+          border-width: 2px; font-weight: bold;
+          border-color: var(--desk-accent, currentColor);
+          color: var(--desk-accent, currentColor);
+        }
+        .de-actions button[disabled] { opacity: .45; cursor: not-allowed; }
+        .de-steps {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+          gap: 8px; margin-top: 12px;
+        }
+        .de-step { border-left: 3px solid currentColor; padding: 3px 0 3px 9px; font-size: 11.5px; line-height: 1.45; }
+        .de-step b { color: var(--desk-accent, currentColor); }
+        .de-note { margin-top: 10px; }
+        body.compact .de-card { padding: 9px; }
+        body.compact .de-mark { width: 28px; height: 28px; }
+        body.compact .de-title b { font-size: 12px; }
+        body.compact .de-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        body.compact .de-item { padding: 5px 6px; }
+        body.compact .de-item b { font-size: 10.5px; }
+        body.compact .de-step { font-size: 10.5px; }
+        @media (prefers-reduced-motion: reduce) {
+          .de-actions button { transition: none; }
+        }
+        @media print {
+          .de-card { display: none !important; }
+        }
 
         /* === Компактный режим для 7" экрана 1024x600 и портретной ориентации === */
         /* Классы на body выставляются JS: вручную (переключатель) или через matchMedia (авто). */
@@ -623,6 +745,15 @@
         body.portrait-layout .dashboard { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
         body.portrait-layout pre { max-height: 130px; }
 
+        /* Клавиатура/D-pad: заметный фокус поверх любой темы. */
+        :focus-visible {
+            outline: 2px solid currentColor !important;
+            outline-offset: 2px;
+        }
+        .tab:focus-visible, .subtab:focus-visible, .tray-item:focus-visible {
+            box-shadow: 0 0 0 3px rgba(127,127,127,.35);
+        }
+
         /* Поворот всего интерфейса для физически развёрнутой панели. */
         body.rotate-ccw, body.rotate-cw {
             width: 100vh; height: 100vw; overflow-x: hidden;
@@ -650,6 +781,7 @@
             <div class="tab" onclick="showTab('logs')">Logs &amp; Audit</div>
             <div class="tab" onclick="showTab('system')">System</div>
             <div class="tab" onclick="showTab('terminal')">Terminal</div>
+            <div class="tab" onclick="showTab('misc')">Misc</div>
             <div class="tab" onclick="showTab('settings')">Настройки</div>
 
             <div class="theme-select-wrap">
@@ -658,7 +790,7 @@
                     <option value="phosphor">Phosphor Terminal</option>
                     <option value="cyberpunk">Cyberpunk Neon</option>
                     <option value="ice">Ice Blue Recon</option>
-                    <option value="amber">Amber Vault</option>
+                    <option value="flipper">Flipper</option>
                     <option value="2077">Cyberpunk 2077</option>
                     <option value="blueprint">Blueprint Drafting</option>
                     <option value="bioluminescence">Bioluminescent Reef</option>
@@ -1178,6 +1310,57 @@
                 <p class="hint">Выполняются только команды из whitelist в server.py (CONSOLE_COMMANDS).</p>
             </div>
 
+            <!-- Misc: real XFCE desktop switch -->
+            <div id="misc" class="panel">
+                <h3>Desktop Environment / рабочий стол</h3>
+                <div class="de-card">
+                    <div class="de-head">
+                        <div class="de-title">
+                            <svg class="de-mark" viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M7 41c11 2 19-2 25-10 4-5 5-11 4-18 8 4 13 11 13 20 5-2 9-6 12-12-1 9-4 16-10 21 5 1 8 3 10 7-9-1-17 2-24 8-7 6-16 8-26 5 7-1 12-4 16-10-7 4-14 5-20 3z"
+                                      fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+                            </svg>
+                            <div>
+                                <b>FLIPPER DESKTOP // XFCE</b>
+                                <span>Настоящий рабочий стол и веб-оболочка живут в одной X-сессии.
+                                Переключение мгновенное, без перезагрузки и повторного входа.</span>
+                            </div>
+                        </div>
+                        <span class="de-mode unknown" id="de-mode-chip">● проверка...</span>
+                    </div>
+
+                    <div class="de-grid">
+                        <div class="de-item"><span>Среда</span><b id="de-env">—</b></div>
+                        <div class="de-item"><span>Режим</span><b id="de-mode-text">—</b></div>
+                        <div class="de-item"><span>X-сессия</span><b id="de-session">—</b></div>
+                        <div class="de-item"><span>Веб-оболочка</span><b id="de-kiosk">—</b></div>
+                        <div class="de-item"><span>Дисплей</span><b id="de-display">—</b></div>
+                        <div class="de-item"><span>Переключатель</span><b id="de-switcher">—</b></div>
+                    </div>
+
+                    <div class="de-actions">
+                        <button class="de-primary" id="de-open" onclick="desktopSwitch('desktop')">▶ Открыть рабочий стол</button>
+                        <button id="de-back" onclick="desktopSwitch('web')">◀ Вернуться в веб-оболочку</button>
+                        <button onclick="desktopStatus(true)">⟳ Обновить</button>
+                    </div>
+                    <p class="hint" id="de-output">Проверка состояния...</p>
+
+                    <div class="de-steps">
+                        <div class="de-step"><b>1.</b> «Открыть рабочий стол» закрывает полноэкранный Chromium.
+                        Под ним уже работает XFCE с панелью, меню Flipper, Thunar и терминалом.</div>
+                        <div class="de-step"><b>2.</b> Вернуться в веб-оболочку: значок <b>H4CK3R Console</b>
+                        на рабочем столе или панели, либо <b>Super+W</b> / <b>Ctrl+Alt+W</b>.</div>
+                        <div class="de-step"><b>3.</b> Из терминала: <code>sudo tama-session-switch web</code>
+                        или <code>sudo tama-session-switch desktop</code>.</div>
+                    </div>
+                </div>
+                <p class="hint de-note">
+                    Это не веб-макет: переключение управляет реальной графической сессией LightDM.
+                    XFCE выбран как рабочий стол для 1 ГБ RAM; оформление (тёмные панели, оранжевый акцент,
+                    обои) устанавливается вместе с консолью. Веб-оболочка остаётся режимом по умолчанию после загрузки.
+                </p>
+            </div>
+
             <!-- Настройки -->
             <div id="settings" class="panel">
                 <div class="subtabs">
@@ -1211,24 +1394,25 @@
                         <a href="#man-files" onclick="return openManual('man-files')">11 Files</a>
                         <a href="#man-logs" onclick="return openManual('man-logs')">12 Logs</a>
                         <a href="#man-terminal" onclick="return openManual('man-terminal')">13 Terminal</a>
-                        <a href="#man-config" onclick="return openManual('man-config')">14 Настройки</a>
-                        <a href="#man-service" onclick="return openManual('man-service')">15 Сервис</a>
-                        <a href="#man-security" onclick="return openManual('man-security')">16 Безопасность</a>
-                        <a href="#man-trouble" onclick="return openManual('man-trouble')">17 Диагностика</a>
-                        <a href="#man-api" onclick="return openManual('man-api')">18 Справочник</a>
+                        <a href="#man-misc" onclick="return openManual('man-misc')">14 Misc / XFCE Desktop</a>
+                        <a href="#man-config" onclick="return openManual('man-config')">15 Настройки</a>
+                        <a href="#man-service" onclick="return openManual('man-service')">16 Сервис</a>
+                        <a href="#man-security" onclick="return openManual('man-security')">17 Безопасность</a>
+                        <a href="#man-trouble" onclick="return openManual('man-trouble')">18 Диагностика</a>
+                        <a href="#man-api" onclick="return openManual('man-api')">19 Справочник</a>
                     </div>
 
                     <details class="manual-sec" id="man-start" open>
                         <summary>01. Быстрый старт</summary>
                         <div class="manual-body">
                             <ol>
-                                <li>Плата <code>renegade</code> подключена к сети Ethernet, адрес по умолчанию — <code>192.168.1.36</code>.</li>
-                                <li>Откройте <code>https://192.168.1.36:8000/</code>. Браузер покажет предупреждение о самоподписанном сертификате — примите исключение один раз.</li>
-                                <li>Если HTTPS не открывается (прокси, старый браузер), используйте <code>http://192.168.1.36:8111/</code> — тот же интерфейс и API без TLS.</li>
+                                <li>Плата <code>renegade</code> подключена к сети Ethernet, текущий адрес — <code>192.168.1.44</code>.</li>
+                                <li>С другой машины откройте <code>https://192.168.1.44:8000/</code>. Браузер покажет предупреждение о самоподписанном сертификате — примите исключение один раз.</li>
+                                <li>Если HTTPS не открывается (прокси, старый браузер), используйте <code>http://192.168.1.44:8111/</code> — тот же интерфейс и API без TLS.</li>
                                 <li>Войдите по HTTP Basic Auth: логин <code>h4ck3r</code>, пароль <code>root</code> (если не меняли).</li>
-                                <li>Киоск на самой плате после входа в LightDM сам открывает Chromium на дашборде <code>?tab=system&amp;orientation=portrait-ccw</code>.</li>
+                                <li>Киоск на самой плате открывает Chromium на <code>https://localhost:8000/?tab=system&amp;orientation=portrait-ccw</code> — адрес не зависит от DHCP. Loopback доверяется бэкендом, поэтому окно Basic Auth на 7" экране не появляется (отключается через <code>TAMA_LOCAL_AUTH_BYPASS=0</code>).</li>
                             </ol>
-                            <p>Информационный сайт проекта без авторизации: <code>http://192.168.1.36:8080/</code>.</p>
+                            <p>Информационный сайт проекта без авторизации: <code>http://192.168.1.44:8080/</code>.</p>
                             <p class="hint">Сразу после первого входа смените пароль веб-доступа (раздел 16) и проверьте, что порт 8111 вам действительно нужен.</p>
                         </div>
                     </details>
@@ -1237,12 +1421,13 @@
                         <summary>02. Интерфейс и отображение</summary>
                         <div class="manual-body">
                             <ul>
-                                <li><b>Сайдбар</b> — 11 разделов: Wireless, Network Recon, USB, Remote Access, Steganography, Encodings, Files, Logs &amp; Audit, System, Terminal, Настройки. Активная вкладка подсвечена и попадает в URL как <code>?tab=system</code>.</li>
+                                <li><b>Сайдбар</b> — 12 разделов: Wireless, Network Recon, USB, Remote Access, Steganography, Encodings, Files, Logs &amp; Audit, System, Terminal, Misc, Настройки. Активная вкладка подсвечена и попадает в URL как <code>?tab=system</code>.</li>
                                 <li><b>Системный трей</b> справа сверху: часы, индикатор сети с IP, переключатель языка <code>RU/EN</code>, колокольчик уведомлений. Уведомления показываются всплывающими плашками и хранятся в истории (до 30 записей), историю можно очистить.</li>
                                 <li><b>Язык</b> переключает подписи трея и уведомлений; тексты разделов и этот мануал остаются на русском.</li>
-                                <li><b>Темы</b> — 7 вариантов (Phosphor Terminal, Cyberpunk Neon, Ice Blue Recon, Amber Vault, Cyberpunk 2077, Blueprint Drafting, Bioluminescent Reef). Выбор хранится в <code>localStorage</code>.</li>
+                                <li><b>Темы</b> — 7 вариантов (Phosphor Terminal, Cyberpunk Neon, Ice Blue Recon, Flipper, Cyberpunk 2077, Blueprint Drafting, Bioluminescent Reef). Выбор хранится в <code>localStorage</code>.</li>
                                 <li><b>Ориентация</b> — «Авто», «Горизонтально (компактно)», «Вертикально», «Вертикально + поворот ↺/↻». Поворот нужен, если панель физически стоит вертикально, а X11 отдаёт 1920x1080. Если текст вверх ногами — смените ↺ на ↻.</li>
                                 <li><b>Масштаб</b> — 100/110/125/150%. В киоске Chromium дополнительно использует <code>--force-device-scale-factor=1.25</code>.</li>
+                                <li><b>Клавиатура/D-pad</b> — стрелки <code>↑ ↓ ← →</code> перемещают фокус по видимым кнопкам, вкладкам, полям и ссылкам; <code>Enter</code> или <code>OK</code> нажимает выбранный элемент. В текстовых полях и списках стрелки работают как обычно (курсор/значение), а <code>Tab</code> переключает фокус.</li>
                             </ul>
                             <p>Параметры URL: <code>?tab=system</code>, <code>?orientation=portrait-ccw</code>, <code>?zoom=125</code>. Их можно комбинировать: <code>?tab=usb&amp;orientation=landscape&amp;zoom=110</code>.</p>
                         </div>
@@ -1422,8 +1607,40 @@ ls /sys/class/udc                            # ff580000.usb</pre>
                         </div>
                     </details>
 
+                    <details class="manual-sec" id="man-misc">
+                        <summary>14. Misc — XFCE Desktop Environment</summary>
+                        <div class="manual-body">
+                            <p>Вкладка <b>Misc</b> переключает графическую сессию между двумя режимами одной
+                            X-сессии: полноэкранной <b>веб-оболочкой</b> (Chromium kiosk) и настоящим рабочим
+                            столом <b>XFCE</b>. Рабочий стол не эмулируется внутри браузера и не требует
+                            перезагрузки или повторного входа.</p>
+                            <ul>
+                                <li><b>Открыть рабочий стол</b> — бэкенд вызывает <code>tama-session-switch desktop</code>;
+                                Chromium закрывается, открывается XFCE с панелью, меню Flipper, Thunar и терминалом.</li>
+                                <li><b>Вернуться в веб-оболочку</b> — переключатель <code>web</code>; Chromium снова
+                                запускается в <code>--kiosk</code> поверх XFCE.</li>
+                                <li><b>Возврат с рабочего стола</b> — значок <b>H4CK3R Console</b> на рабочем столе или
+                                панели, горячие клавиши <code>Super+W</code> / <code>Ctrl+Alt+W</code>, либо в терминале
+                                <code>sudo tama-session-switch web</code>.</li>
+                                <li><b>Статус</b> — карточка показывает режим, наличие XFCE, активность X-сессии,
+                                состояние Chromium, дисплей и готовность переключателя.</li>
+                                <li><b>Оформление</b> — тема <code>H4CK3R-Flipper</code>: тёмные панели, оранжевый акцент,
+                                обои H4CK3R; панель закреплена сверху, рабочий стол в один экран.</li>
+                            </ul>
+                            <p>Прямая ссылка: <code>?tab=misc</code>. API: <code>GET /api/desktop/status</code> и
+                            <code>POST /api/desktop/switch</code> с телом <code>{"mode":"web"|"desktop"}</code>.</p>
+                            <pre>sudo tama-session-switch desktop
+sudo tama-session-switch web
+cat /run/tamagotchi/session-mode</pre>
+                            <p class="hint">XFCE выбран как лёгкий рабочий стол для 1 ГБ RAM. Если XFCE не установлен,
+                            веб-оболочка продолжает работать через openbox; установите окружение:
+                            <code>sudo bash install-all.sh --gui --deps</code>. Настройки сессии находятся в
+                            <code>/etc/tamagotchi/session.conf</code>, профиль XFCE — в домашнем каталоге kiosk-пользователя.</p>
+                        </div>
+                    </details>
+
                     <details class="manual-sec" id="man-config">
-                        <summary>14. Настройки — параметры консоли</summary>
+                        <summary>15. Настройки — параметры консоли</summary>
                         <div class="manual-body">
                             <ul>
                                 <li><b>System Info</b> — хост, ОС, ядро/архитектура, uptime, температура, память, диск, IP, версия Python, адреса веб-доступа, статус API-токена.</li>
@@ -1434,7 +1651,7 @@ ls /sys/class/udc                            # ff580000.usb</pre>
                     </details>
 
                     <details class="manual-sec" id="man-service">
-                        <summary>15. Сервис, порты и автозапуск</summary>
+                        <summary>16. Сервис, порты и автозапуск</summary>
                         <div class="manual-body">
                             <p>Бэкенд работает как systemd-сервис <code>tamagotchi</code> от <code>root</code> и слушает два порта одним процессом Python:</p>
                             <ul>
@@ -1449,14 +1666,18 @@ curl -sk -u h4ck3r:root https://127.0.0.1:8000/api/health</pre>
                             <p>Смена пароля:</p>
                             <pre>sed -i 's/^TAMA_PASSWORD=.*/TAMA_PASSWORD=новый_пароль/' /opt/tamagotchi/tls/web.env
 systemctl restart tamagotchi</pre>
-                            <p>Киоск: <code>lightdm</code> + сессия «H4CK3R Kiosk» + <code>/usr/local/bin/tama-kiosk-session</code> (Chromium с <code>--kiosk</code>, <code>--single-process</code>, 125%). Проверка: <code>systemctl is-active lightdm</code>.</p>
+                            <p>Графика: <code>lightdm</code> + сессия <b>H4CK3R Shell</b> (<code>/usr/local/bin/tama-shell-session</code>).
+                            Она поднимает XFCE (<code>xfce4-session</code>) и поверх него — полноэкранный Chromium
+                            (<code>/usr/local/bin/tama-kiosk-browser</code>). Режим хранится в
+                            <code>/run/tamagotchi/session-mode</code>; переключение — <code>/usr/local/bin/tama-session-switch</code>.
+                            Проверка: <code>systemctl is-active lightdm</code>, <code>cat /run/tamagotchi/session-mode</code>.</p>
                             <p>Обновление: скопируйте новые <code>server.py</code>/<code>web/index.html</code> в <code>/opt/tamagotchi</code> и выполните <code>systemctl restart tamagotchi</code>. Перед заменой делайте резервную копию.</p>
                             <p>Информационный сайт: отдельный сервис <code>tamagotchi-site</code> на <code>http://IP:8080/</code>.</p>
                         </div>
                     </details>
 
                     <details class="manual-sec" id="man-security">
-                        <summary>16. Безопасность и ответственность</summary>
+                        <summary>17. Безопасность и ответственность</summary>
                         <div class="manual-body">
                             <ul>
                                 <li>Используйте консоль и атаки только на своих устройствах/сетях или при письменном разрешении владельца.</li>
@@ -1471,7 +1692,7 @@ systemctl restart tamagotchi</pre>
                     </details>
 
                     <details class="manual-sec" id="man-trouble">
-                        <summary>17. Диагностика частых проблем</summary>
+                        <summary>18. Диагностика частых проблем</summary>
                         <div class="manual-body">
                             <table class="data-table">
                                 <tbody>
@@ -1493,11 +1714,11 @@ systemctl restart tamagotchi</pre>
                     </details>
 
                     <details class="manual-sec" id="man-api">
-                        <summary>18. Справочник: URL, переменные, API</summary>
+                        <summary>19. Справочник: URL, переменные, API</summary>
                         <div class="manual-body">
                             <h4>URL-параметры</h4>
                             <ul>
-                                <li><code>?tab=wireless|network|usb|remote|stego|encodings|files|logs|system|terminal|settings</code></li>
+                                <li><code>?tab=wireless|network|usb|remote|stego|encodings|files|logs|system|terminal|misc|settings</code></li>
                                 <li><code>?orientation=auto|landscape|portrait|portrait-ccw|portrait-cw</code></li>
                                 <li><code>?zoom=100|110|125|150</code></li>
                             </ul>
@@ -1509,7 +1730,10 @@ systemctl restart tamagotchi</pre>
                                 <li><code>TAMA_TLS_CERT</code> / <code>TAMA_TLS_KEY</code> — сертификат и ключ;</li>
                                 <li><code>TAMA_USER</code> / <code>TAMA_PASSWORD</code> — Basic Auth;</li>
                                 <li><code>TAMA_REALM</code> — область авторизации;</li>
-                                <li><code>TAMA_TOKEN</code> — необязательный API-токен.</li>
+                                <li><code>TAMA_TOKEN</code> — необязательный API-токен;</li>
+                                <li><code>TAMA_LOCAL_AUTH_BYPASS</code> — доверять loopback для kiosk (<code>1</code> по умолчанию, <code>0</code> — требовать пароль);</li>
+                                <li><code>TAMA_SESSION_SWITCH</code> — путь к <code>tama-session-switch</code>;</li>
+                                <li><code>TAMA_SESSION_MODE_FILE</code> — файл режима сессии (по умолчанию <code>/run/tamagotchi/session-mode</code>).</li>
                             </ul>
                             <h4>Основные эндпоинты</h4>
                             <table class="data-table">
@@ -1524,6 +1748,7 @@ systemctl restart tamagotchi</pre>
                                     <tr><td>Encodings</td><td><code>/api/encodings/convert</code></td></tr>
                                     <tr><td>Logs</td><td><code>/api/logs/get</code>, <code>GET /api/logs/export</code></td></tr>
                                     <tr><td>System</td><td><code>/api/system/metrics</code></td></tr>
+                                    <tr><td>Misc / Desktop</td><td><code>GET /api/desktop/status</code>, <code>POST /api/desktop/switch</code> (<code>{"mode":"web"|"desktop"}</code>)</td></tr>
                                     <tr><td>Атаки</td><td><code>/api/attacks/list</code>, <code>/preview</code>, <code>/run</code></td></tr>
                                     <tr><td>Служебные</td><td><code>GET /</code>, <code>GET /api/health</code></td></tr>
                                 </tbody>
@@ -1562,7 +1787,7 @@ systemctl restart tamagotchi</pre>
                 </div>
             </div>
 
-            <div class="footer">H4CK3R T4M4G0TCH1 // Libre Computer Renegade // plain HTML + Python stdlib</div>
+            <div class="footer">H4CK3R T4M4G0TCH1 // Libre Computer Renegade // plain HTML + Python stdlib<br>Стрелки — навигация, Enter/OK — выбрать</div>
         </main>
     </div>
 
@@ -1575,7 +1800,7 @@ systemctl restart tamagotchi</pre>
 
         function setTheme(t) {
           document.body.classList.remove(
-            'theme-phosphor', 'theme-cyberpunk', 'theme-ice', 'theme-amber', 'theme-2077',
+            'theme-phosphor', 'theme-cyberpunk', 'theme-ice', 'theme-flipper', 'theme-2077',
             'theme-blueprint', 'theme-bioluminescence'
           );
           document.body.classList.add('theme-' + t);
@@ -1650,7 +1875,113 @@ systemctl restart tamagotchi</pre>
             if (id === 'system' && !document.querySelector('#system-cards .metric-card')) {
                 systemRefresh(true);
             }
+            if (id === 'misc') {
+                desktopStatus(true);
+                if (!desktopTimer) desktopTimer = setInterval(() => desktopStatus(false), 10000);
+            } else {
+                if (desktopTimer) {
+                    clearInterval(desktopTimer);
+                    desktopTimer = null;
+                }
+            }
         }
+
+        // --- Real XFCE desktop <-> web shell switch --------------------------
+        let desktopTimer = null;
+        let desktopBusy = false;
+
+        function deSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function desktopApplyStatus(s) {
+            const mode = s.mode === 'desktop' ? 'desktop' : 'web';
+            const chip = document.getElementById('de-mode-chip');
+            if (chip) {
+                chip.textContent = '● ' + (mode === 'desktop' ? 'XFCE desktop' : 'Web shell');
+                chip.className = 'de-mode' + (mode === 'desktop' ? ' desktop' : '');
+            }
+            deSetText('de-env', s.desktop_env || '—');
+            deSetText('de-mode-text', mode === 'desktop' ? 'Рабочий стол XFCE' : 'Веб-оболочка');
+            deSetText('de-session', s.session_running ? 'активна' : 'не найдена');
+            deSetText('de-kiosk', s.kiosk_running ? 'запущена' : 'закрыта');
+            deSetText('de-display', s.display || ':0');
+            deSetText('de-switcher', s.switch_installed ? 'готов' : 'не установлен');
+            const openBtn = document.getElementById('de-open');
+            const backBtn = document.getElementById('de-back');
+            if (openBtn) openBtn.disabled = desktopBusy || !s.switch_installed || mode === 'desktop';
+            if (backBtn) backBtn.disabled = desktopBusy || !s.switch_installed || mode === 'web';
+            return mode;
+        }
+
+        async function desktopStatus(showOutput) {
+            const out = document.getElementById('de-output');
+            try {
+                const res = await fetch('/api/desktop/status', {headers: apiHeaders(false)});
+                const data = await parseApiResponse(res);
+                if (!data.ok) throw new Error(data.error || 'Ошибка API');
+                const mode = desktopApplyStatus(data);
+                if (showOutput && out) {
+                    if (!data.switch_installed) {
+                        out.textContent = 'Переключатель не установлен. На плате: sudo bash install-all.sh --gui';
+                    } else if (!data.desktop_installed) {
+                        out.textContent = 'XFCE не найден. Установите пакеты: sudo bash install-all.sh --gui --deps';
+                    } else if (mode === 'desktop') {
+                        out.textContent = 'Сейчас открыт рабочий стол XFCE. Вернитесь через H4CK3R Console или Super+W.';
+                    } else {
+                        out.textContent = 'Сейчас открыта веб-оболочка. Рабочий стол XFCE работает под ней.';
+                    }
+                }
+            } catch (e) {
+                if (out) out.textContent = 'Статус недоступен: ' + e;
+                const chip = document.getElementById('de-mode-chip');
+                if (chip) {
+                    chip.textContent = '● offline';
+                    chip.className = 'de-mode unknown';
+                }
+            }
+        }
+
+        async function desktopSwitch(mode) {
+            if (desktopBusy) return;
+            if (mode !== 'desktop' && mode !== 'web') return;
+            desktopBusy = true;
+            const openBtn = document.getElementById('de-open');
+            const backBtn = document.getElementById('de-back');
+            const out = document.getElementById('de-output');
+            if (openBtn) openBtn.disabled = true;
+            if (backBtn) backBtn.disabled = true;
+            if (out) {
+                out.textContent = mode === 'desktop'
+                    ? 'Закрываю веб-оболочку и открываю XFCE...'
+                    : 'Запускаю полноэкранную веб-оболочку...';
+            }
+            try {
+                const res = await fetch('/api/desktop/switch', {
+                    method: 'POST',
+                    headers: apiHeaders(true),
+                    body: JSON.stringify({mode: mode})
+                });
+                const data = await parseApiResponse(res);
+                if (!data.ok) throw new Error(data.error || 'Ошибка переключения');
+                desktopApplyStatus(data);
+                if (mode === 'desktop') {
+                    if (out) out.textContent = 'Chromium закроется через секунду. Эта страница исчезнет — под ней откроется XFCE.';
+                    notify('Открываю рабочий стол XFCE. Вернуться: H4CK3R Console или Super+W.', 'info');
+                } else {
+                    if (out) out.textContent = 'Веб-оболочка запускается поверх XFCE...';
+                    notify('Возвращаю веб-оболочку', 'info');
+                }
+            } catch (e) {
+                if (out) out.textContent = 'Ошибка: ' + e;
+                notify('Не удалось переключить режим: ' + e, 'error');
+            } finally {
+                desktopBusy = false;
+                setTimeout(() => desktopStatus(false), 1200);
+            }
+        }
+        // --------------------------------------------------------------------
 
         function showStego(mode) {
             document.querySelectorAll('#stego .subtab').forEach(t => t.classList.remove('active'));
@@ -2442,7 +2773,162 @@ systemctl restart tamagotchi</pre>
             }
         }
 
+        // --- Стрелки/D-pad и Enter/OK ---------------------------------------
+        // Навигация по видимым элементам: стрелки выбирают ближайший элемент
+        // в нужном направлении, Enter/OK нажимает кнопку или открывает вкладку.
+        const NAV_SELECTOR = [
+            'a[href]', 'button:not([disabled])', 'input:not([disabled]):not([type="hidden"])',
+            'select:not([disabled])', 'textarea:not([disabled])', 'summary',
+            '[tabindex]:not([tabindex="-1"])'
+        ].join(',');
+
+        function navIsTextEntry(el) {
+            if (!el) return false;
+            if (el.isContentEditable) return true;
+            const tag = el.tagName;
+            if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (tag !== 'INPUT') return false;
+            const type = (el.type || 'text').toLowerCase();
+            return ![
+                'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'
+            ].includes(type);
+        }
+
+        function navIsVisible(el) {
+            if (!el || el.closest('[aria-hidden="true"]')) return false;
+            const style = getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+            return el.getClientRects().length > 0;
+        }
+
+        function navCandidates() {
+            const seen = new Set();
+            const out = [];
+            document.querySelectorAll(NAV_SELECTOR).forEach(el => {
+                if (seen.has(el) || !navIsVisible(el)) return;
+                seen.add(el);
+                out.push(el);
+            });
+            return out;
+        }
+
+        function navFocus(el) {
+            if (!el) return;
+            el.focus({preventScroll: true});
+            if (el.scrollIntoView) {
+                el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        }
+
+        function navMove(direction) {
+            const items = navCandidates();
+            if (!items.length) return;
+            const active = document.activeElement;
+            const index = items.indexOf(active);
+            if (index < 0) {
+                navFocus(items[0]);
+                return;
+            }
+
+            const ar = active.getBoundingClientRect();
+            const ax = ar.left + ar.width / 2;
+            const ay = ar.top + ar.height / 2;
+            let best = null;
+            let bestScore = Infinity;
+
+            items.forEach(el => {
+                if (el === active) return;
+                const r = el.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                let primary = 0;
+                let secondary = 0;
+                let overlap = 0;
+
+                if (direction === 'up') {
+                    primary = ay - cy;
+                    secondary = Math.abs(cx - ax);
+                    overlap = Math.min(ar.right, r.right) - Math.max(ar.left, r.left);
+                } else if (direction === 'down') {
+                    primary = cy - ay;
+                    secondary = Math.abs(cx - ax);
+                    overlap = Math.min(ar.right, r.right) - Math.max(ar.left, r.left);
+                } else if (direction === 'left') {
+                    primary = ax - cx;
+                    secondary = Math.abs(cy - ay);
+                    overlap = Math.min(ar.bottom, r.bottom) - Math.max(ar.top, r.top);
+                } else if (direction === 'right') {
+                    primary = cx - ax;
+                    secondary = Math.abs(cy - ay);
+                    overlap = Math.min(ar.bottom, r.bottom) - Math.max(ar.top, r.top);
+                }
+                if (primary <= 2) return;
+
+                let score = primary + secondary * 1.7;
+                if (overlap > 0) {
+                    score -= Math.min(overlap, primary) * 0.45;
+                }
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = el;
+                }
+            });
+
+            if (best) {
+                navFocus(best);
+                return;
+            }
+            const step = (direction === 'down' || direction === 'right') ? 1 : -1;
+            navFocus(items[(index + step + items.length) % items.length]);
+        }
+
+        function navActivate(active) {
+            if (!active || active === document.body) return false;
+            if (active.matches('input[type="checkbox"], input[type="radio"]')) {
+                active.click();
+                return true;
+            }
+            if (active.matches('button, a[href], summary, select, input[type="file"], '
+                + 'input[type="submit"], input[type="button"], input[type="reset"]')) {
+                return false;
+            }
+            if (active.matches('.tab, .subtab, [role="button"]')) {
+                active.click();
+                return true;
+            }
+            return false;
+        }
+
+        function navKeydown(event) {
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+            const active = document.activeElement;
+            const directions = {
+                ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right'
+            };
+            const direction = directions[event.key];
+            if (direction) {
+                if (navIsTextEntry(active)) return;
+                event.preventDefault();
+                navMove(direction);
+                return;
+            }
+            if (event.key === 'Enter' || event.key === 'OK' || event.key === 'Accept'
+                || event.key === 'Select') {
+                if (navIsTextEntry(active)) return;
+                if (navActivate(active)) event.preventDefault();
+            }
+        }
+
+        function initKeyboardNavigation() {
+            document.querySelectorAll('.tab, .subtab').forEach(el => {
+                if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+                if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+            });
+            document.addEventListener('keydown', navKeydown);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initKeyboardNavigation();
             document.getElementById('token').value = localStorage.getItem('tama_token') || '';
             document.getElementById('theme-select').value = localStorage.getItem('theme') || 'phosphor';
             const requestedTab = new URLSearchParams(location.search).get('tab');

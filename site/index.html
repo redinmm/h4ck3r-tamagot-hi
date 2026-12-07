@@ -20,7 +20,7 @@
       <a href="#specs">Железо</a>
       <a href="#start">Старт</a>
     </nav>
-    <a class="btn btn-small" href="https://192.168.1.36:8000/">Открыть консоль ↗</a>
+    <a class="btn btn-small" href="https://192.168.1.44:8000/">Открыть консоль ↗</a>
   </header>
 
   <main id="top">
@@ -34,7 +34,7 @@
           Wireless, файлов, стеганографии и диагностики системы.
         </p>
         <div class="hero-actions">
-          <a class="btn" href="https://192.168.1.36:8000/">Запустить пульт</a>
+          <a class="btn" href="https://192.168.1.44:8000/">Запустить пульт</a>
           <a class="btn btn-ghost" href="#start">Как запустить локально</a>
         </div>
         <div class="stats">
@@ -50,7 +50,7 @@
 active
 
 $ curl -k -u h4ck3r:*** \
-    https://192.168.1.36:8000/api/health
+    https://192.168.1.44:8000/api/health
 {"ok": true, "hostname": "renegade"}
 
 $ free -m
@@ -75,10 +75,13 @@ Swap:          1935     27   1908</pre>
         <div class="card">
           <h3>Всегда под рукой</h3>
           <p>
-            После входа в LightDM автоматически открывается Chromium в
-            полноэкранном kiosk-режиме с дашбордом системы. Экран можно
-            переключить между горизонтальным и вертикальным режимом, включая
-            поворот интерфейса для физически развёрнутой панели.
+            После автологина в LightDM открывается веб-оболочка Chromium в
+            полноэкранном kiosk-режиме на <code>https://localhost:8000/</code> —
+            адрес не зависит от DHCP. Под ней работает настоящий рабочий стол
+            XFCE: кнопка в разделе Misc закрывает браузер и показывает оформленный
+            десктоп, а значок H4CK3R Console или Super+W возвращает консоль.
+            Экран можно переключить между горизонтальным и вертикальным режимом,
+            включая поворот интерфейса для физически развёрнутой панели.
           </p>
         </div>
         <div class="card">
@@ -105,20 +108,23 @@ Swap:          1935     27   1908</pre>
         <article><span class="idx">08</span><h3>Logs &amp; Audit</h3><p>dmesg, journalctl, last, lastb, who и w с экспортом в текстовые файлы.</p></article>
         <article><span class="idx">09</span><h3>System</h3><p>Дашборд с CPU, памятью, дисками, сетью, температурой и топом процессов; автообновление раз в 5 секунд.</p></article>
         <article><span class="idx">10</span><h3>Terminal</h3><p>Быстрая консоль одноплатника по whitelist-командам.</p></article>
-        <article><span class="idx">11</span><h3>Настройки</h3><p>Тема, ориентация экрана, масштаб и дополнительный API-токен.</p></article>
+        <article><span class="idx">11</span><h3>Misc / XFCE Desktop</h3><p>Переключение между веб-оболочкой и настоящим рабочим столом XFCE в стиле Flipper One — без перезагрузки.</p></article>
+        <article><span class="idx">12</span><h3>Настройки</h3><p>Тема, ориентация экрана, масштаб и дополнительный API-токен.</p></article>
       </div>
     </section>
 
     <section id="interface" class="section">
-      <div class="section-head"><span>03</span><h2>Пять тем оформления</h2></div>
+      <div class="section-head"><span>03</span><h2>Семь тем оформления</h2></div>
       <p class="section-lead">Выберите стиль — предпросмотр справа перекрасится мгновенно. В консоли выбор сохраняется в браузере.</p>
       <div class="theme-demo">
         <div class="theme-picker" id="themePicker">
           <button data-theme="phosphor">Phosphor Terminal</button>
           <button data-theme="cyberpunk">Cyberpunk Neon</button>
           <button data-theme="ice">Ice Blue Recon</button>
-          <button data-theme="amber">Amber Vault</button>
+          <button data-theme="flipper">Flipper</button>
           <button data-theme="2077" class="active">Cyberpunk 2077</button>
+          <button data-theme="blueprint">Blueprint Drafting</button>
+          <button data-theme="bioluminescence">Bioluminescent Reef</button>
         </div>
         <div class="mock theme-2077" id="themeMock">
           <div class="mock-side">
@@ -162,7 +168,8 @@ Swap:          1935     27   1908</pre>
             <tr><th>Шифрование</th><td>HTTPS, самоподписанный сертификат</td></tr>
             <tr><th>Авторизация</th><td>HTTP Basic Auth</td></tr>
             <tr><th>Сервис</th><td>systemd tamagotchi</td></tr>
-            <tr><th>Вход в систему</th><td>LightDM + GTK-гретер в стиле 2077</td></tr>
+            <tr><th>Вход в систему</th><td>LightDM + GTK-гретер в стиле 2077, автологин в X-сессию</td></tr>
+            <tr><th>Рабочий стол</th><td>XFCE с темой H4CK3R-Flipper, панель и ярлык возврата</td></tr>
             <tr><th>Киоск</th><td>Chromium, масштаб 125%, ~325 МиБ RSS</td></tr>
           </tbody>
         </table>
@@ -175,7 +182,7 @@ Swap:          1935     27   1908</pre>
         <div class="step">
           <span>1</span>
           <div><h3>Скопируйте файлы на плату</h3>
-            <div class="code"><code>scp -r ./* root@192.168.1.36:/opt/tamagotchi/</code><button class="copy">копировать</button></div>
+            <div class="code"><code>scp -r ./* root@192.168.1.44:/opt/tamagotchi/</code><button class="copy">копировать</button></div>
           </div>
         </div>
         <div class="step">
@@ -187,7 +194,7 @@ Swap:          1935     27   1908</pre>
         <div class="step">
           <span>3</span>
           <div><h3>Откройте консоль</h3>
-            <div class="code"><code>https://192.168.1.36:8000/?tab=system</code><button class="copy">копировать</button></div>
+            <div class="code"><code>https://192.168.1.44:8000/?tab=system</code><button class="copy">копировать</button></div>
             <p class="hint">Логин <code>h4ck3r</code>, пароль <code>root</code>. Первый запуск требует принять самоподписанный сертификат.</p>
           </div>
         </div>
@@ -197,7 +204,7 @@ Swap:          1935     27   1908</pre>
 
   <footer>
     <div>H4CK3R T4M4G0TCH1 // Libre Computer Renegade // Python stdlib + plain HTML</div>
-    <div class="footer-links"><a href="https://192.168.1.36:8000/">консоль</a> · <a href="https://192.168.1.36:8080/">этот сайт</a></div>
+    <div class="footer-links"><a href="https://192.168.1.44:8000/">консоль</a> · <a href="https://192.168.1.44:8080/">этот сайт</a></div>
   </footer>
 
   <script src="script.js"></script>

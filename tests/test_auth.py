@@ -12,8 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import server  # noqa: E402
 
 
-def make_handler(auth_header: str | None = None, token: str | None = None):
+def make_handler(auth_header: str | None = None, token: str | None = None,
+                 client_address: tuple[str, int] = ("203.0.113.5", 4321)):
     handler = object.__new__(server.Handler)
+    handler.client_address = client_address
     handler.headers = {}
     if auth_header:
         handler.headers["Authorization"] = auth_header
@@ -63,11 +65,29 @@ class BasicAuthTests(unittest.TestCase):
     def test_api_token_still_works_with_basic_auth(self):
         with patch.object(server, "TAMA_USER", "h4ck3r"), \
              patch.object(server, "TAMA_PASSWORD", "s3cret"), \
-             patch.object(server, "TOKEN", "api-token"):
+             patch.object(server, "TOKEN", "api-token"), \
+             patch.object(server, "LOCAL_AUTH_BYPASS", False):
             handler = make_handler(basic("h4ck3r", "s3cret"), token="api-token")
             self.assertTrue(handler._check_access({}))
             bad = make_handler(basic("h4ck3r", "s3cret"))
             self.assertFalse(bad._check_access({}))
+
+    def test_loopback_is_trusted_for_kiosk(self):
+        with patch.object(server, "TAMA_USER", "h4ck3r"), \
+             patch.object(server, "TAMA_PASSWORD", "s3cret"), \
+             patch.object(server, "TOKEN", "api-token"), \
+             patch.object(server, "LOCAL_AUTH_BYPASS", True):
+            for addr in ("127.0.0.1", "127.0.0.42", "::1", "::ffff:127.0.0.1"):
+                handler = make_handler(client_address=(addr, 4321))
+                self.assertTrue(handler._check_access({}), addr)
+
+    def test_loopback_can_be_locked_down(self):
+        with patch.object(server, "TAMA_USER", "h4ck3r"), \
+             patch.object(server, "TAMA_PASSWORD", "s3cret"), \
+             patch.object(server, "LOCAL_AUTH_BYPASS", False):
+            handler = make_handler(client_address=("127.0.0.1", 4321))
+            handler._check_access({})
+            self.assertEqual(handler.status, 401)
 
 
 if __name__ == "__main__":

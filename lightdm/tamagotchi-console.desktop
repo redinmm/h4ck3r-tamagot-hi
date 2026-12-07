@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=H4CK3R Console
+Comment=Return to the fullscreen Tamagotchi web shell
+Exec=sudo -n /usr/local/bin/tama-session-switch web
+TryExec=/usr/local/bin/tama-session-switch
+Icon=utilities-terminal
+Terminal=false
+StartupNotify=false
+Categories=System;Utility;
